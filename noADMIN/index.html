@@ -1,764 +1,219 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-
+<html lang="en" class="dark-mode">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width,initial-scale=1">
-	<meta name="robots" content="noindex, nofollow">
-	<title>配置错误</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
-	<noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"></noscript>
-	<style>
-		/* ============================================================
-		   设计令牌 —— 与 admin/index.html 完全对齐
-		   ============================================================ */
-		:root {
-			/* 页面与卡片 */
-			--admin-bg-base: #f8fafc;
-			--bg-primary: #ffffff;
-			--card-glass: rgba(255, 255, 255, 0.9);
-			--bg-secondary: rgba(255, 255, 255, 0.95);
-			/* 文本 */
-			--text-primary: #1f2937;
-			--text-secondary: #666;
-			--text-muted: #9ca3af;
-			/* 边框与输入 */
-			--border-color: #e5e7eb;
-			--border-light: rgba(255, 255, 255, 0.1);
-			--input-bg: #ffffff;
-			--input-border: #e5e7eb;
-			/* 遮罩 */
-			--overlay-bg: rgba(255, 255, 255, 0.66);
-			/* 品牌渐变（两模式一致） */
-			--accent-a: #faab41;
-			--accent-b: #f6821f;
-			--accent-grad: linear-gradient(135deg, #faab41 0, #f6821f 100%);
-			/* 焦点：亮=橙（与 admin 一致） */
-			--focus: #faab41;
-			/* 错误 */
-			--banner-warn-bg: #fef2f2;
-			--banner-warn-border: #dc2626;
-			--banner-warn-text: #991b1b;
-			/* 代码 chip */
-			--chip-bg: rgba(246, 130, 31, 0.1);
-			--chip-text: #c2410c;
-			/* 阴影 */
-			--shadow-card: 0 20px 60px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
-			--icon-glow: 0 10px 30px rgba(246, 130, 31, 0.35)
-		}
-
-		html.dark-mode {
-			--admin-bg-base: #070b12;
-			--bg-primary: #1a1a1a;
-			--card-glass: rgba(26, 26, 26, 0.92);
-			--bg-secondary: #0f0d0a;
-			--text-primary: #e5e5e5;
-			--text-secondary: #a0a0a0;
-			--text-muted: #737373;
-			--border-color: #333333;
-			--border-light: rgba(255, 255, 255, 0.1);
-			--input-bg: #2a2a2a;
-			--input-border: #444444;
-			--overlay-bg: rgba(7, 11, 18, 0.78);
-			/* 焦点：夜=紫（与 admin html.dark-mode 一致） */
-			--focus: #7c3aed;
-			--banner-warn-bg: rgba(220, 38, 38, 0.12);
-			--banner-warn-border: #ef4444;
-			--banner-warn-text: #fca5a5;
-			--chip-bg: rgba(250, 171, 65, 0.12);
-			--chip-text: #fbbf24;
-			--shadow-card: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
-			--icon-glow: 0 10px 30px rgba(246, 130, 31, 0.22)
-		}
-
-		* {
-			margin: 0;
-			padding: 0;
-			box-sizing: border-box
-		}
-
-		body {
-			font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-			background: var(--admin-bg-base);
-			color: var(--text-primary);
-			overflow: hidden;
-			transition: background 0.35s ease, color 0.35s ease;
-			-webkit-font-smoothing: antialiased
-		}
-
-		:focus-visible {
-			outline: 2px solid var(--focus);
-			outline-offset: 2px;
-			border-radius: 4px
-		}
-
-		/* 通用动画 */
-		@keyframes blurOverlayAppear {
-			0% {
-				opacity: 0;
-				-webkit-backdrop-filter: blur(0px);
-				backdrop-filter: blur(0px);
-			}
-
-			100% {
-				opacity: 1;
-				-webkit-backdrop-filter: blur(12px);
-				backdrop-filter: blur(12px);
-			}
-		}
-
-		@keyframes containerAppear {
-			0% {
-				opacity: 0;
-				transform: translateY(30px) scale(0.9)
-			}
-
-			100% {
-				opacity: 1;
-				transform: translateY(0) scale(1)
-			}
-		}
-
-		@keyframes fadeIn {
-			from {
-				opacity: 0
-			}
-
-			to {
-				opacity: 1
-			}
-		}
-
-		@keyframes gradientShift {
-			0% {
-				background-position: 0 50%
-			}
-
-			50% {
-				background-position: 100% 50%
-			}
-
-			100% {
-				background-position: 0 50%
-			}
-		}
-
-		/* 背景和遮罩层 */
-		#background-iframe {
-			position: fixed;
-			top: 0;
-			left: 0;
-			width: 100%;
-			height: 100%;
-			border: 0;
-			z-index: -3 !important
-		}
-
-		#blur-overlay {
-			position: fixed;
-			top: 0;
-			left: 0;
-			width: 100%;
-			height: 100%;
-			background: var(--overlay-bg);
-			-webkit-backdrop-filter: blur(12px);
-			backdrop-filter: blur(12px);
-			z-index: -2 !important;
-			animation: blurOverlayAppear 1.5s ease-out forwards .3s;
-			pointer-events: none;
-			opacity: 0
-		}
-
-		/* 通用容器包装器 */
-		.page-wrapper {
-			position: fixed;
-			top: 0;
-			left: 0;
-			width: 100%;
-			height: 100%;
-			display: flex;
-			justify-content: center;
-			align-items: center;
-			z-index: 1 !important;
-			padding: 20px;
-			overflow-y: auto
-		}
-
-		/* 通用卡片容器 */
-		.card-container {
-			background: var(--card-glass);
-			-webkit-backdrop-filter: blur(20px);
-			backdrop-filter: blur(20px);
-			padding: 50px 40px;
-			border-radius: 24px;
-			box-shadow: var(--shadow-card);
-			width: 100%;
-			animation: containerAppear 1s ease-out .8s backwards;
-			position: relative;
-			overflow: hidden;
-			transition: background 0.35s ease
-		}
-
-		.card-container::before {
-			content: '';
-			position: absolute;
-			top: 0;
-			left: 0;
-			right: 0;
-			height: 4px;
-			background: linear-gradient(90deg, #faab41 0, #f6821f 50%, #faab41 100%);
-			background-size: 200% 100%;
-			animation: gradientShift 3s ease infinite
-		}
-
-		/* 页面标题和图标 */
-		.page-header {
-			margin-bottom: 32px;
-			text-align: center
-		}
-
-		.page-icon {
-			width: 70px;
-			height: 70px;
-			margin: 0 auto 20px;
-			background: var(--accent-grad);
-			border-radius: 20px;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			box-shadow: var(--icon-glow);
-			animation: fadeIn .8s ease-out 1s backwards
-		}
-
-		/* 琥珀色警示三角 */
-		.page-icon.warn {
-			background: linear-gradient(135deg, #fbbf24 0, #f59e0b 100%);
-			box-shadow: 0 10px 30px rgba(245, 158, 11, 0.35)
-		}
-
-		.page-icon svg {
-			width: 36px;
-			height: 36px
-		}
-
-		.page-title {
-			font-size: 28px;
-			font-weight: 700;
-			color: var(--text-primary);
-			margin: 0 0 16px;
-			line-height: 1.2;
-			letter-spacing: -0.5px
-		}
-
-		html:not(.dark-mode) .page-title {
-			background: var(--accent-grad);
-			-webkit-background-clip: text;
-			background-clip: text;
-			-webkit-text-fill-color: transparent
-		}
-
-		/* 表单样式 */
-		/* 按钮样式 */
-		.btn {
-			padding: 16px 20px;
-			border: 0;
-			border-radius: 12px;
-			font-size: 16px;
-			font-weight: 600;
-			cursor: pointer;
-			transition: all .3s ease;
-			box-sizing: border-box;
-			-webkit-appearance: none;
-			appearance: none;
-			letter-spacing: .5px;
-			position: relative;
-			overflow: hidden
-		}
-
-		.btn-primary {
-			background: linear-gradient(135deg, #faab41 0, #f6821f 100%);
-			color: #fff;
-			box-shadow: 0 4px 15px rgba(246, 130, 31, 0.35)
-		}
-
-		.btn-primary::before {
-			content: '';
-			position: absolute;
-			top: 0;
-			left: -100%;
-			width: 100%;
-			height: 100%;
-			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-			transition: left .5s ease
-		}
-
-		.btn-primary:hover::before {
-			left: 100%
-		}
-
-		.btn-primary:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 6px 25px rgba(246, 130, 31, 0.45)
-		}
-
-		.btn-primary:active {
-			transform: translateY(0);
-			box-shadow: 0 2px 10px rgba(246, 130, 31, 0.35)
-		}
-
-		.btn:disabled {
-			opacity: 0.5;
-			cursor: not-allowed;
-			pointer-events: none
-		}
-
-		/* 页脚提示 */
-		.footer-hint {
-			margin-top: 28px;
-			font-size: 13px;
-			color: var(--text-muted);
-			animation: fadeIn 1s ease-out 1.5s backwards;
-			text-align: center
-		}
-
-		.footer-hint a {
-			color: var(--accent-b);
-			text-decoration: none;
-			font-weight: 500;
-			transition: color .3s ease
-		}
-
-		.footer-hint a:hover {
-			color: var(--accent-a);
-			text-decoration: underline
-		}
-
-		/* 卡片内主题切换 FAB（与 admin 的 theme-toggle 同位） */
-		.theme-fab {
-			position: absolute;
-			top: 14px;
-			right: 14px;
-			z-index: 30;
-			width: 40px;
-			height: 40px;
-			border-radius: 50%;
-			border: 1px solid var(--border-color);
-			background: var(--bg-secondary);
-			color: var(--text-primary);
-			cursor: pointer;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-			transition: all 0.25s ease
-		}
-
-		.theme-fab:hover {
-			transform: translateY(-2px) rotate(12deg)
-		}
-
-		.theme-fab svg {
-			width: 18px;
-			height: 18px;
-			stroke: currentColor;
-			fill: none;
-			stroke-width: 2;
-			stroke-linecap: round;
-			stroke-linejoin: round
-		}
-
-		html.dark-mode .ico-sun {
-			display: none
-		}
-
-		html:not(.dark-mode) .ico-moon {
-			display: none
-		}
-
-		/* 模态框 */
-		/* 响应式设计 - 平板 */
-		@media(max-width:768px) {
-			.page-wrapper {
-				padding: 20px 16px;
-				padding-top: 20px;
-				padding-bottom: 20px;
-				justify-content: flex-start;
-				align-items: center
-			}
-
-			.card-container {
-				padding: 40px 28px;
-				border-radius: 20px;
-				max-width: 100%;
-				margin-top: auto;
-				margin-bottom: auto
-			}
-
-			.page-icon {
-				width: 60px;
-				height: 60px;
-				border-radius: 16px;
-				margin-bottom: 16px
-			}
-
-			.page-form {
-				margin-top: 28px
-			}
-
-			.form-group {
-				margin-bottom: 20px
-			}
-
-			.form-group input {
-				padding: 14px;
-				font-size: 16px;
-				border-radius: 10px
-			}
-
-			.form-group input.with-icon {
-				padding-left: 44px
-			}
-
-			.input-icon {
-				left: 14px;
-				width: 18px;
-				height: 18px
-			}
-
-			.btn {
-				padding: 15px 20px;
-				font-size: 15px;
-				border-radius: 10px
-			}
-
-			.footer-hint {
-				margin-top: 24px;
-				font-size: 12px
-			}
-		}
-
-		/* 响应式设计 - 手机 */
-		@media(max-width:480px) {
-			.page-wrapper {
-				padding: 12px;
-				justify-content: flex-start;
-				align-items: center
-			}
-
-			.card-container {
-				padding: 35px 24px;
-				border-radius: 18px;
-				margin-top: auto;
-				margin-bottom: auto
-			}
-
-			.page-icon {
-				width: 55px;
-				height: 55px;
-				border-radius: 14px
-			}
-
-			.page-icon svg {
-				width: 28px;
-				height: 28px
-			}
-
-			.page-title {
-				font-size: 23px
-			}
-
-			.theme-fab {
-				width: 36px;
-				height: 36px;
-				top: 10px;
-				right: 10px
-			}
-		}
-
-		/* 响应式设计 - 横屏 */
-		@media(max-height:600px) and (orientation:landscape) {
-			.page-wrapper {
-				padding: 20px;
-				justify-content: flex-start;
-				align-items: center
-			}
-
-			.card-container {
-				padding: 30px 35px;
-				margin-top: auto;
-				margin-bottom: auto
-			}
-
-			.page-icon {
-				width: 50px;
-				height: 50px;
-				margin-bottom: 12px
-			}
-
-			.page-icon svg {
-				width: 26px;
-				height: 26px
-			}
-
-			.page-title {
-				font-size: 22px;
-				margin-bottom: 8px
-			}
-
-			.page-form {
-				margin-top: 20px
-			}
-
-			.form-group {
-				margin-bottom: 16px
-			}
-
-			.footer-hint {
-				margin-top: 16px
-			}
-		}
-
-		.card-container {
-			max-width: 440px;
-			text-align: center
-		}
-
-		/* 错误消息样式 */
-		@keyframes fadeInError {
-			from {
-				opacity: 0;
-				transform: translateY(-10px)
-			}
-
-			to {
-				opacity: 1;
-				transform: translateY(0)
-			}
-		}
-
-		/* 语义化警示横幅（替代整卡红色） */
-		.error-banner {
-			display: block;
-			margin-top: 6px;
-			padding: 18px 20px;
-			border-radius: 12px;
-			background: var(--banner-warn-bg);
-			border-left: 4px solid var(--banner-warn-border);
-			color: var(--banner-warn-text);
-			font-size: 14.5px;
-			font-weight: 500;
-			line-height: 1.7;
-			text-align: left;
-			animation: fadeInError 0.5s ease-out 0.5s backwards
-		}
-
-		/* 变量名代码 chip */
-		.code-chip {
-			font-family: 'Fira Code', monospace;
-			font-size: 13px;
-			font-weight: 500;
-			padding: 2px 8px;
-			border-radius: 6px;
-			background: var(--chip-bg);
-			color: var(--chip-text);
-			border: 1px solid var(--border-color);
-			white-space: nowrap
-		}
-
-		/* 减少动态效果偏好 */
-		@media (prefers-reduced-motion: reduce) {
-
-			*,
-			*::before,
-			*::after {
-				animation-duration: 0.01ms !important;
-				animation-iteration-count: 1 !important;
-				transition-duration: 0.01ms !important
-			}
-		}
-	</style>
-<style id="edgetunnel-custom-theme">/* EdgeTunnel UI skin — presentation only; does not alter application logic. */
-:root {
-  --et-bg: #07111f; --et-surface: rgba(15, 27, 45, .92); --et-surface-2: rgba(21, 37, 59, .92);
-  --et-line: rgba(143, 177, 213, .18); --et-text: #e8f1fb; --et-muted: #9fb2c8;
-  --et-cyan: #55d6e8; --et-blue: #628dff; --et-violet: #9b7cff;
-  --et-accent: linear-gradient(110deg, #55d6e8 0%, #628dff 55%, #9b7cff 100%);
-  --et-shadow: 0 20px 55px rgba(0,0,0,.28);
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<meta content="noindex, nofollow" name="robots"/>
+<title>Omid Edge Panel | Configuration Error</title>
+<script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.remove('dark-mode')}catch(e){}</script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&amp;family=Rajdhani:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<style id="omid-gamer-theme">
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --og-void:#070813;--og-violet:#8b5cf6;--og-cyan:#45e9f7;--og-pink:#ff4fd8;--og-green:#55f4c5;--og-warn:#ff6b8a;
+  --og-text:#f1f3ff;--og-muted:#9aa5c8;--og-line:rgba(139,92,246,.35);
+  --og-display:'Orbitron','Rajdhani','Segoe UI',sans-serif;
+  --og-body:'Rajdhani','Inter',-apple-system,'Segoe UI',sans-serif;
+  --og-cut:14px;
 }
-html, body { min-height:100%; }
-html { background:var(--et-bg); }
-body { background:radial-gradient(900px 420px at 12% -10%, rgba(85,214,232,.14), transparent 62%), radial-gradient(780px 420px at 100% 0%, rgba(155,124,255,.13), transparent 55%), var(--et-bg) !important; color:var(--et-text) !important; }
-.page-wrapper { background:transparent !important; }
-.card-container { background:rgba(10,20,35,.72) !important; border:1px solid var(--et-line) !important; border-radius:22px !important; box-shadow:var(--et-shadow) !important; backdrop-filter:blur(18px); }
-.card-container::before { background:var(--et-accent) !important; height:3px !important; }
-.header { border-color:var(--et-line) !important; }
-.header-title, .module-title, .module-label, .card-title, .section-title { color:var(--et-text) !important; }
-.module, .network-card, .config-card, .settings-card, .panel-card, .modal-content, .modal-dialog, .faq-item, .log-card {
-  background:var(--et-surface) !important; border:1px solid var(--et-line) !important; border-radius:16px !important; box-shadow:0 10px 28px rgba(0,0,0,.16);
+html{color-scheme:dark}
+html:not(.dark-mode){color-scheme:light}
+body{font-family:var(--og-body);min-height:100vh;overflow:hidden;background:var(--og-void);color:var(--og-text)}
+html:not(.dark-mode) body{background:#eaf5f2;color:#203b3a}
+
+/* ---------- background FX ---------- */
+#ogFx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--og-void)}
+#ogFx .og-bg{position:absolute;inset:0;background:
+  radial-gradient(900px 520px at 12% -5%,rgba(139,92,246,.32),transparent 60%),
+  radial-gradient(760px 460px at 96% 8%,rgba(69,233,247,.16),transparent 62%),
+  radial-gradient(700px 500px at 50% 112%,rgba(255,79,216,.16),transparent 65%)}
+#ogFx .og-floor{position:absolute;left:-50%;right:-50%;bottom:-8%;height:58%;
+  background-image:linear-gradient(rgba(139,92,246,.42) 1px,transparent 1px),linear-gradient(90deg,rgba(139,92,246,.42) 1px,transparent 1px);
+  background-size:56px 56px;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;animation:ogRun 3.2s linear infinite;
+  -webkit-mask-image:linear-gradient(to top,#000 5%,transparent 88%);mask-image:linear-gradient(to top,#000 5%,transparent 88%)}
+#ogFx .og-scan{position:absolute;inset:0;opacity:.5;mix-blend-mode:overlay;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+#ogFx .og-vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,3,12,.62) 100%)}
+@keyframes ogRun{to{background-position:0 56px}}
+html:not(.dark-mode) #ogFx{background:#eaf5f2}
+html:not(.dark-mode) #ogFx .og-bg{background:
+  radial-gradient(900px 520px at 10% -5%,rgba(139,92,246,.18),transparent 60%),
+  radial-gradient(760px 460px at 96% 8%,rgba(14,159,166,.2),transparent 62%),
+  radial-gradient(700px 500px at 50% 112%,rgba(255,79,216,.1),transparent 65%)}
+html:not(.dark-mode) #ogFx .og-floor{opacity:.35;background-image:linear-gradient(rgba(13,130,127,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(13,130,127,.35) 1px,transparent 1px)}
+html:not(.dark-mode) #ogFx .og-scan,html:not(.dark-mode) #ogFx .og-vig{display:none}
+
+/* ---------- layout ---------- */
+.page-wrapper{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;z-index:1;padding:20px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#6d28d9 transparent}
+.page-wrapper::-webkit-scrollbar{width:9px}
+.page-wrapper::-webkit-scrollbar-thumb{background:linear-gradient(#8b5cf6,#45e9f7);border-radius:9px}
+.card-container{position:relative;width:100%;max-width:620px;margin:auto;padding:30px 30px 24px;border-radius:22px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(15,19,48,.72),rgba(10,10,30,.6));border:1px solid var(--og-line);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03) inset,0 0 70px rgba(139,92,246,.12);
+  animation:containerAppear .45s ease-out both}
+.card-container::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#6d28d9,#8b5cf6,#45e9f7,#ff4fd8,#8b5cf6,#6d28d9);background-size:300% 100%;animation:ogFlow 6s linear infinite;box-shadow:0 0 18px rgba(139,92,246,.8)}
+@keyframes ogFlow{to{background-position:300% 0}}
+@keyframes containerAppear{0%{opacity:0;transform:translateY(30px) scale(.94)}100%{opacity:1;transform:none}}
+html:not(.dark-mode) .card-container{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:not(.dark-mode) .card-container::before{background:linear-gradient(90deg,#0d9488,#8b5cf6,#ff4fd8,#0d9488);background-size:300% 100%;box-shadow:none}
+
+/* ---------- hero header ---------- */
+.header{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:22px;padding:24px 26px;margin-bottom:16px;isolation:isolate;
+  background:linear-gradient(120deg,rgba(109,40,217,.34),rgba(15,19,48,.78) 45%,rgba(69,233,247,.12));
+  clip-path:polygon(var(--og-cut) 0,calc(100% - var(--og-cut)) 0,100% var(--og-cut),100% calc(100% - var(--og-cut)),calc(100% - var(--og-cut)) 100%,var(--og-cut) 100%,0 calc(100% - var(--og-cut)),0 var(--og-cut))}
+.header::before{content:"";position:absolute;inset:0;z-index:-1;padding:1.5px;background:linear-gradient(135deg,var(--og-violet),transparent 35%,transparent 65%,var(--og-cyan));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.header::after{content:"";position:absolute;top:0;bottom:0;width:140px;left:-160px;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);transform:skewX(-18deg);animation:ogSweep 6.5s ease-in-out infinite}
+@keyframes ogSweep{0%,55%{left:-160px}100%{left:112%}}
+.og-core{flex:0 0 auto;width:84px;height:84px;position:relative;filter:drop-shadow(0 0 16px rgba(139,92,246,.7));transition:transform .15s ease-out}
+.og-core svg{width:100%;height:100%;overflow:visible}
+.og-core .r1{transform-origin:50% 50%;animation:ogSpin 14s linear infinite}
+.og-core .r2{transform-origin:50% 50%;animation:ogSpin 9s linear infinite reverse}
+.og-core .r3{transform-origin:50% 50%;animation:ogSpin 20s linear infinite}
+.og-core .bolt{transform-origin:50% 50%;animation:ogFlick 3.4s infinite}
+@keyframes ogSpin{to{transform:rotate(360deg)}}
+@keyframes ogFlick{0%,100%{opacity:1}46%{opacity:1}48%{opacity:.35}50%{opacity:1}53%{opacity:.5}55%{opacity:1}}
+.header-title{flex:1 1 240px;min-width:0}
+.og-eyebrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.og-live{display:inline-flex;align-items:center;gap:7px;padding:3px 11px 3px 9px;font:700 11px/1 var(--og-display);letter-spacing:.18em;color:var(--og-warn);
+  background:rgba(255,107,138,.1);border:1px solid rgba(255,107,138,.5);clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+.og-live i{width:7px;height:7px;border-radius:50%;background:var(--og-warn);box-shadow:0 0 10px var(--og-warn);animation:ogPulse 1.4s infinite}
+@keyframes ogPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.45}}
+.og-tag{font:600 11px var(--og-display);letter-spacing:.22em;color:var(--og-muted);text-transform:uppercase}
+.page-title{position:relative;display:inline-block;margin:0;font:900 clamp(20px,4.2vw,32px)/1.12 var(--og-display);letter-spacing:.02em;text-transform:uppercase;word-break:break-word;
+  background:linear-gradient(95deg,#fff 0%,#c4b5fd 30%,#ff4fd8 62%,#45e9f7 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px rgba(139,92,246,.55))}
+.page-title::after{content:attr(data-og);position:absolute;left:0;top:0;width:100%;background:inherit;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;opacity:0;pointer-events:none;animation:ogGlitch 5.5s infinite steps(1)}
+@keyframes ogGlitch{0%,92%,100%{opacity:0;transform:none}93%{opacity:.9;transform:translate(3px,-1px);clip-path:inset(10% 0 55% 0)}95%{opacity:.9;transform:translate(-3px,1px);clip-path:inset(55% 0 12% 0)}97%{opacity:0}}
+.omid-brand-meta{margin:8px 0 0;font:600 12px var(--og-display);letter-spacing:.2em;text-transform:uppercase;color:var(--og-muted)}
+.omid-brand-meta span{padding:0 4px;color:var(--og-pink)}
+.og-boot{margin-top:8px;font:600 12.5px/1.4 'Courier New',monospace;color:var(--og-cyan);min-height:1.4em;opacity:.9}
+.og-boot::after{content:"▌";margin-left:2px;animation:ogBlink 1s steps(1) infinite}
+@keyframes ogBlink{50%{opacity:0}}
+
+/* ---------- ticker ---------- */
+.og-ticker{position:relative;margin:0 0 20px;overflow:hidden;border-top:1px solid var(--og-line);border-bottom:1px solid var(--og-line);background:rgba(7,8,19,.55);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.og-track{display:flex;width:max-content;gap:34px;padding:9px 0;animation:ogTick 38s linear infinite;font:600 11px var(--og-display);letter-spacing:.2em;color:var(--og-muted);text-transform:uppercase;white-space:nowrap}
+.og-ticker b{color:var(--og-cyan);font-weight:700}
+.og-ticker em{font-style:normal;color:var(--og-pink)}
+@keyframes ogTick{to{transform:translateX(-50%)}}
+
+/* ---------- module (message panel) ---------- */
+.module{position:relative;border-radius:6px 18px 6px 18px;border:1px solid var(--og-line);padding:24px 26px;
+  background:linear-gradient(150deg,rgba(15,19,48,.86),rgba(16,12,40,.72));box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.04);animation:ogRise .65s cubic-bezier(.2,.8,.2,1) .1s both}
+.module::before{content:"";position:absolute;left:-1px;top:18px;bottom:18px;width:3px;border-radius:3px;background:linear-gradient(var(--og-pink),var(--og-violet));box-shadow:0 0 12px var(--og-pink)}
+.module::after{content:"";position:absolute;right:-1px;top:-1px;width:26px;height:26px;border-top:2px solid var(--og-pink);border-right:2px solid var(--og-pink);border-radius:0 18px 0 0;opacity:.7;pointer-events:none}
+@keyframes ogRise{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+.module-title{display:flex;align-items:center;gap:12px;margin-bottom:16px;font:800 14px/1.2 var(--og-display);letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 0 14px rgba(139,92,246,.7)}
+.module-title svg{flex:0 0 auto;width:30px;height:30px;padding:5px;fill:var(--og-warn);background:rgba(255,107,138,.12);border:1px solid rgba(255,107,138,.55);
+  clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.error-sub{display:block;padding:16px 18px;font:600 17px/1.6 var(--og-body);letter-spacing:.03em;color:#d9defa;background:rgba(7,8,19,.72);border:1px solid rgba(139,92,246,.38);border-radius:8px;animation:ogRise .5s ease-out .3s both}
+.error-sub strong{display:inline-block;padding:1px 10px;margin:0 2px;font:700 14px/1.5 'Courier New',monospace;letter-spacing:.04em;color:var(--og-cyan);background:rgba(69,233,247,.1);border:1px solid rgba(69,233,247,.45);
+  box-shadow:0 0 14px rgba(69,233,247,.2);clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+
+/* ---------- footer ---------- */
+.omid-brand-footer{position:relative;z-index:2;padding:22px 8px 4px;text-align:center;font:600 11px/2 var(--og-display);letter-spacing:.12em;text-transform:uppercase;color:var(--og-muted);animation:ogRise .8s ease-out .6s both}
+.omid-brand-footer span{color:var(--og-pink)}
+.omid-brand-footer a{color:var(--og-cyan);text-decoration:none;font-weight:700;transition:color .2s,text-shadow .2s}
+.omid-brand-footer a:hover{color:#fff;text-shadow:0 0 12px var(--og-cyan)}
+::selection{background:rgba(139,92,246,.55);color:#fff}
+
+/* ---------- light theme (Arctic Mint) ---------- */
+html:not(.dark-mode) .header,html:not(.dark-mode) .module{color:#203b3a;background:linear-gradient(142deg,rgba(255,255,255,.82),rgba(239,250,247,.70));
+  border:1px solid rgba(91,173,162,.26);box-shadow:0 16px 38px rgba(39,103,96,.12),0 3px 10px rgba(57,121,114,.06),inset 0 1px 0 rgba(255,255,255,.92);
+  -webkit-backdrop-filter:blur(24px) saturate(145%);backdrop-filter:blur(24px) saturate(145%)}
+html:not(.dark-mode) .header{clip-path:none;border-top:3px solid rgba(14,159,166,.72);border-radius:20px}
+html:not(.dark-mode) .header::before,html:not(.dark-mode) .header::after{display:none}
+html:not(.dark-mode) .page-title{background:linear-gradient(120deg,#087f80 0%,#0e9fa6 54%,#487cc7 100%);-webkit-background-clip:text;background-clip:text;filter:none}
+html:not(.dark-mode) .og-core{filter:drop-shadow(0 0 10px rgba(14,159,166,.5))}
+html:not(.dark-mode) .og-tag{color:#607a78}
+html:not(.dark-mode) .og-boot{color:#0d827f}
+html:not(.dark-mode) .omid-brand-meta{color:#397b77}
+html:not(.dark-mode) .omid-brand-meta span{color:#0e9fa6}
+html:not(.dark-mode) .og-live{color:#d6336c;background:rgba(214,51,108,.08);border-color:rgba(214,51,108,.45)}
+html:not(.dark-mode) .og-live i{background:#d6336c;box-shadow:0 0 8px #d6336c}
+html:not(.dark-mode) .og-ticker{background:rgba(255,255,255,.5)}
+html:not(.dark-mode) .module-title{color:#254744;text-shadow:none}
+html:not(.dark-mode) .module-title svg{fill:#d6336c;background:rgba(214,51,108,.08);border-color:rgba(214,51,108,.4)}
+html:not(.dark-mode) .error-sub{color:#294946;background:rgba(255,255,255,.7);border-color:rgba(13,148,136,.24);box-shadow:inset 0 1px 2px rgba(39,103,96,.04)}
+html:not(.dark-mode) .error-sub strong{color:#087f80;background:rgba(14,159,166,.1);border-color:rgba(14,159,166,.4);box-shadow:none}
+html:not(.dark-mode) .omid-brand-footer{color:#607a78}
+html:not(.dark-mode) .omid-brand-footer a{color:#087f80}
+html:not(.dark-mode) .omid-brand-footer a:hover{color:#0d9488;text-shadow:none}
+
+/* ---------- responsive ---------- */
+@media(max-width:700px){
+  .card-container{padding:18px 14px}
+  .header{flex-direction:column;align-items:center;text-align:center;gap:14px;padding:20px 16px}
+  .header-title{flex:0 0 auto}
+  .og-eyebrow{justify-content:center}
+  .og-core{width:72px;height:72px}
+  .module{padding:18px 16px}
 }
-.module-title { transition:background .18s ease, border-color .18s ease; }
-.module-title:hover, .network-card:hover { border-color:rgba(85,214,232,.42) !important; }
-button, .btn, select, input, textarea { border-radius:10px !important; }
-button, .btn { transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease !important; }
-button:hover, .btn:hover { transform:translateY(-1px); }
-.btn-primary, button.primary, .btn-success { background:var(--et-accent) !important; border:0 !important; color:#07111f !important; font-weight:700 !important; box-shadow:0 8px 22px rgba(85,214,232,.16); }
-input, select, textarea { background:rgba(5,14,27,.82) !important; border:1px solid var(--et-line) !important; color:var(--et-text) !important; }
-input:focus, select:focus, textarea:focus { border-color:var(--et-cyan) !important; box-shadow:0 0 0 3px rgba(85,214,232,.12) !important; outline:0 !important; }
-label, small, .muted, .text-muted, .hint, .description { color:var(--et-muted); }
-hr, .divider, .module + .module { border-color:var(--et-line) !important; }
-pre, code, .code, .ip-text { font-family:'Fira Code',Consolas,monospace !important; }
-#et-language-switcher { display:inline-flex; align-items:center; gap:4px; padding:4px; border:1px solid var(--et-line); border-radius:999px; background:rgba(5,14,27,.78); box-shadow:0 8px 24px rgba(0,0,0,.2); }
-#et-language-switcher button { border:0 !important; background:transparent !important; color:var(--et-muted) !important; padding:7px 12px !important; min-height:30px; font-weight:700; cursor:pointer; }
-#et-language-switcher button[aria-pressed="true"] { background:var(--et-accent) !important; color:#06101d !important; }
-html[lang="fa"] body, html[lang="fa"] button, html[lang="fa"] input, html[lang="fa"] select, html[lang="fa"] textarea { font-family:'B Zar','B Zar Web','Tahoma',sans-serif !important; }
-html[lang="fa"] { direction:rtl; }
-html[lang="fa"] body { direction:rtl; }
-html[lang="fa"] .header, html[lang="fa"] .header-buttons { direction:rtl; }
-html[lang="fa"] .ip-text, html[lang="fa"] code, html[lang="fa"] pre, html[lang="fa"] .mono, html[lang="fa"] input[type="url"], html[lang="fa"] input[type="email"], html[lang="fa"] input[type="number"] { direction:ltr; unicode-bidi:plaintext; }
-@media (max-width:760px) { .card-container { border-radius:14px !important; padding-left:14px !important; padding-right:14px !important; } .header { gap:12px; } #et-language-switcher { margin-inline-start:auto; } }
-@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+@media(max-width:480px){.page-wrapper{padding:12px}}
+@media(max-height:600px) and (orientation:landscape){.page-wrapper{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){
+  #ogFx .og-floor,.og-core *,.og-track,.header::after,.page-title::after,.module,.card-container,.card-container::before,.og-live i,.error-sub,.omid-brand-footer{animation:none !important}
+}
+@media(prefers-reduced-transparency:reduce){.card-container,.header,.module{-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
-<script data-edgetunnel-locale-preload>(function(){try{var l=localStorage.getItem('edgetunnel-ui-locale');if(l!=='fa'&&l!=='en')l='en';document.documentElement.lang=l;document.documentElement.dir=l==='fa'?'rtl':'ltr';}catch(e){document.documentElement.lang='en';document.documentElement.dir='ltr';}})();</script>
-<link rel="stylesheet" href="/assets/css/stage-cyberpunk.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij4KPGRlZnM+CiA8bGluZWFyR3JhZGllbnQgaWQ9ImJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agc3RvcC1jb2xvcj0iIzE1MTMzMSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA4MGQyMCIvPjwvbGluZWFyR3JhZGllbnQ+CiA8bGluZWFyR3JhZGllbnQgaWQ9Im5lb24iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj48c3RvcCBzdG9wLWNvbG9yPSIjYmI2M2ZmIi8+PHN0b3Agb2Zmc2V0PSIuNTIiIHN0b3AtY29sb3I9IiM2ZDc0ZmYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0NWU5ZjciLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjE3IiBmaWxsPSJ1cmwoI2JnKSIgc3Ryb2tlPSJ1cmwoI25lb24pIiBzdHJva2Utd2lkdGg9IjMiLz4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNuZW9uKSIgc3Ryb2tlLXdpZHRoPSI1Ii8+CjxwYXRoIGQ9Ik0zNS41IDE3LjUgMjIuNyAzNC4yaDkuMWwtMy4xIDEyLjQgMTMuMS0xOGgtOS4zeiIgZmlsbD0iI2Y0ZmRmZiIgc3Ryb2tlPSIjZjRmZGZmIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9Ii41Ii8+Cjwvc3ZnPg==">
 </head>
-
 <body>
-	<!-- 毛玻璃效果遮盖层 -->
-	<div id="blur-overlay"></div>
-
-	<!-- 登录框容器 -->
-	<div class="page-wrapper">
-		<div class="card-container">
-			<button type="button" class="theme-fab" id="themeToggle" title="切换日间/夜间模式" aria-label="切换日间/夜间模式">
-				<svg class="ico-sun" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></svg>
-				<svg class="ico-moon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
-			</button>
-			<div class="page-header">
-				<div class="page-icon warn">
-					<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-						<path fill="#fff" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-					</svg>
-				</div>
-				<h1 class="page-title">未设置 管理员密码</h1>
-			</div>
-			<span class="error-banner">请设置环境变量，变量名称为 <span class="code-chip">ADMIN</span>，值为你的管理员密码。</span>
-			<div class="footer-hint">
-				由 <a href="https://github.com/cmliu/edgetunnel" target="_blank" rel="noopener">edgetunnel</a> 强力驱动
-			</div>
-		</div>
-	</div>
-
-	<script>
-		// 主题初始化：与 admin 后台同源（localStorage key 'theme' + html.dark-mode 类）
-		// 首访跟随系统 prefers-color-scheme，手动切换写入 localStorage
-		(function () {
-			var stored = null;
-			try { stored = localStorage.getItem('theme'); } catch (e) { }
-			var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-			document.documentElement.classList.toggle('dark-mode', dark);
-			try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { }
-			document.addEventListener('DOMContentLoaded', function () {
-				var fab = document.getElementById('themeToggle');
-				if (!fab) return;
-				fab.addEventListener('click', function () {
-					var isDark = !document.documentElement.classList.contains('dark-mode');
-					document.documentElement.classList.toggle('dark-mode', isDark);
-					try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch (e) { }
-				});
-			});
-		})();
-	</script>
-<script data-edgetunnel-i18n>window.ET_EDGE_LOCALES={"en":{"管理后台":"Admin Dashboard","登录设置页面":"Sign-in","立即登录":"Sign in","登录失败，请重试 (":"Sign-in failed. Please try again (","登录错误:":"Sign-in error:","网络错误，请检查连接":"Network error. Check your connection.","配置错误":"Configuration Error","未设置 管理员密码":"Administrator password is not configured","请设置环境变量，变量名称为":"Set the environment variable named","，值为你的管理员密码。":"to your administrator password.","未绑定 KV命名空间":"KV namespace is not bound","请绑定 KV 命名空间，变量名称为":"Bind a KV namespace using the variable name","，用于存储订阅与配置数据。":"to store subscriptions and configuration data.","此项目暂不适配当前网络环境":"This project is not currently optimized for this network environment","继续使用当前项目":"Continue with this project","⭐ 使用 BPB-Worker-Panel":"⭐ Use BPB-Worker-Panel","取消":"Cancel","关闭":"Close","保存":"Save","确定":"Confirm","复制":"Copy","加载中...":"Loading...","正在加载...":"Loading...","正在加载…":"Loading…","请先选择地区":"Select a region first","可用性验证":"Availability Check","墙外测试":"Overseas Test","国内测试":"Domestic Test","国外测试":"International Test","📱二维码":"📱 QR Code","启用全局代理":"Enable Global Proxy","⚠️ 是":"⚠️ Yes","复制订阅":"Copy Subscription","节点域名":"Node Domain","或":"or","操作":"Actions","启用":"Enable","最新版本":"Latest Version","优选域名/IP":"Preferred Domain/IP","代理资源来自 Github、":"Proxy resources are provided by GitHub,","频道、OTC大佬 等开源社区。":"community channels, and open-source contributors.","🏳️‍🌈 选择目标地区":"🏳️‍🌈 Select Target Region","🌐 选择目标代理":"🌐 Select Target Proxy","时间 (UTC+8)":"Time (UTC+8)","加载失败":"Failed to Load","正在验证可用性，请稍候...":"Checking availability. Please wait...","怎么改?":"How do I change this?","跳过证书验证":"Skip Certificate Verification","这是啥?":"What is this?","⚙️ 路径模板配置":"⚙️ Path Template Settings","🔒 获取更多 SOCKS5":"🔒 Get More SOCKS5 Proxies","🌐 获取更多 HTTP":"🌐 Get More HTTP Proxies","🌐 获取更多 HTTPS":"🌐 Get More HTTPS Proxies","订阅转换后端":"Subscription Conversion Backend","⚙️参数配置":"⚙️ Parameter Settings","🗑️清除配置":"🗑️ Clear Configuration","点击整行复制":"Click anywhere on the row to copy","当前版本":"Current Version","确定清除":"Confirm Clear","检测中":"Checking","识别线路":"Detecting Route","等待":"Waiting","数据中心":"Data Center","反选":"Invert Selection","失败":"Failed","测速":"Speed Test","低于这个版本请先升级":"Upgrade before using a version older than this","订阅TOKEN":"Subscription Token","方式 1：动态关联":"Method 1: Dynamic Association","♻️ 修改项目变量":"♻️ Edit Project Variables","修改变量":"Edit Variable","方式 2：手动固定":"Method 2: Manual Assignment","📌 直接赋值 UUID":"📌 Set UUID Directly","⚠️ 重要提示：":"⚠️ Important:","#备注":"# Remarks","填写规则":"Input Rules","项目必须部署在":"The project must be deployed on","（不是 Pages）。":"(not Pages).","节点配置向导":"Node Configuration Wizard","常见问题汇总":"Frequently Asked Questions","否":"No","是":"Yes","暂无更新日志内容。":"No changelog entries are available.","地区":"Region","后端版本过旧":"Backend Version Is Outdated","请升级 edgetunnel 代码":"Please upgrade the EdgeTunnel source code","代理无效":"Invalid Proxy","验证超时":"Verification Timed Out","验证失败":"Verification Failed","重试":"Retry","请求超过 10 秒无响应，请检查代理连接":"No response after 10 seconds. Check your proxy connection.","⏳ 正在拉取节点列表…":"⏳ Fetching the node list…","暂无可用地区":"No regions are available","清除筛选":"Clear Filters","剩余":"Remaining","今日请求用量":"Requests Used Today","轻载":"Low Usage","项目":"Item","数量":"Count","占总量":"Share of Total","占配额":"Share of Quota","Workers 请求":"Worker Requests","Pages 请求":"Pages Requests","剩余额度":"Remaining Quota","北京时间 8:00 重置":"Resets at 08:00 Beijing Time","距每日重置":"Time Until Daily Reset","· 北京时间":"· Beijing Time","清零 · 日配额":"Daily Quota Reset","更新于 --:--":"Updated at --:--","当前网络信息":"Current Network Information","· 您访问国内站点所使用的IP":"IP used to access domestic sites","· 您访问没有被封的国外站点所使用的IP":"IP used to access reachable international sites","漏网之鱼":"Unblocked Sites","是由您梯子的":"Determined by your proxy","分流规则":"Routing Rules","国外测试、谷歌":"International tests and Google","决定的，":"determine this, while","CF、ChatGPT、推特":"Cloudflare, ChatGPT, and X","决定的。":"determine the other route.","获取节点链接":"Get Node Links","节点链接格式":"Node Link Format","复制节点":"Copy Node","自适应订阅":"Adaptive Subscription","Base64订阅":"Base64 Subscription","Clash订阅":"Clash Subscription","SingBox订阅":"Sing-box Subscription","优选订阅生成":"Preferred Subscription Generator","优选订阅模式":"Preferred Subscription Mode","随机优选数量":"Random Selection Count","指定优选端口":"Preferred Port","随机端口":"Random Port","自定义优选":"Custom Selection","怎么填?":"How to Configure","开始优选":"Start Selection","订阅接口":"Subscription API","链式代理":"Chained Proxy","详细配置信息":"Detailed Configuration","订阅名称":"Subscription Name","节点协议":"Node Protocol","加密方式":"Encryption Method","传输协议":"Transport Protocol","连接复用":"Connection Reuse","⚙️ 参数配置":"⚙️ Parameter Settings","gRPC模式":"gRPC Mode","获取当前UA":"Get Current User-Agent","指纹伪装":"TLS Fingerprint","随机伪装路径":"Randomize Obfuscation Path","ECH 设置":"ECH Settings","反代模式":"Reverse Proxy Mode","其他代理":"Other Proxies","✨ 推荐":"✨ Recommended","全球":"Global","亚洲":"Asia","欧洲":"Europe","北美":"North America","香港":"Hong Kong","新加坡":"Singapore","日本":"Japan","韩国":"South Korea","印度":"India","英国":"United Kingdom","法国":"France","德国":"Germany","荷兰":"Netherlands","瑞典":"Sweden","芬兰":"Finland","波兰":"Poland","俄罗斯":"Russia","瑞士":"Switzerland","美国":"United States","加拿大":"Canada","订阅转换配置":"Subscription Conversion Settings","仅输出节点信息":"Output Nodes Only","插入节点类型":"Insert Node Type","基础节点排序":"Base Node Order","展开规则全文":"Expand Full Rules","消息通知设置":"Notification Settings","Telegram Bot 通知设置":"Telegram Bot Notifications","查看操作日志":"View Operation Logs","全部日志":"All Logs","Telegram Web 代理":"Telegram Web Proxy","扫码或复制链接，导入到任意客户端":"Scan the QR code or copy the link to import into any client","在 Telegram 内扫码":"Scan in Telegram","服务器 SERVER":"Server","密钥 SECRET":"Secret","tg:// 深度链接":"tg:// Deep Link","https:// 分享链接":"https:// Share Link","一键导入 TG WEB 代理":"Import Telegram Web Proxy","扫码导入":"Scan to Import","正在生成二维码…":"Generating QR Code…","链接过长":"Link Is Too Long","订阅链接":"Subscription Link","保存二维码":"Save QR Code","关于 edgetunnel":"About EdgeTunnel","版本信息与升级入口":"Version Information and Updates","需要更新":"Update Required","已发布":"Released","有新版本可用，复制最新源码重新部署即可完成升级":"A new version is available. Copy and redeploy the latest source to upgrade.","已是最新版本，无需操作":"You are up to date. No action is required.","当前为预览版，版本号高于线上发布":"This is a preview version newer than the latest release.","选择部署方式":"Choose Deployment Method","复制 Worker 源码":"Copy Worker Source","粘贴到 Cloudflare Workers":"Paste into Cloudflare Workers","下载 Worker.js 文件":"Download Worker.js","上传到 Cloudflare Workers":"Upload to Cloudflare Workers","下载 Pages.zip 压缩包":"Download Pages.zip","上传到 Cloudflare Pages":"Upload to Cloudflare Pages","查看更新日志":"View Changelog","更新日志":"Changelog","每次发布自动同步 · 由新到旧排列":"Automatically synchronized on each release · newest first","当前使用":"Currently Using","等待加载更新日志...":"Waiting for changelog…","内容来自仓库 CHANGELOG":"Content from the repository CHANGELOG","关于 跳过证书验证":"About Skip Certificate Verification","重要更新：":"Important Update:","gRPC 花里胡笑！":"gRPC (multiplexed mode)","落地 IP：":"Exit IP:","落地IP:":"Exit IP:","运营商":"Carrier","运营商:":"Carrier:","综合":"Overall","条":"items","-- 加载中，请稍候 --":"-- Loading, please wait --","-- 请选择地区 --":"-- Select a region --","0 个可用":"0 available","0 个域名":"0 domains","0 行":"0 rows","1. 面板里的 ECH 开关":"1. The ECH switch in the panel","2. 客户端":"2. The client","3. 客户端版本达标；Clash 系还要确认":"3. Make sure the client version is supported; also verify your Clash build","Clash / 桌面端":"Clash / Desktop","Clash 用户：别把订阅自带的 DNS 覆盖掉":"Clash users: do not override the DNS settings included in the subscription","Clash.Meta · mihomo 内核":"Clash.Meta · mihomo core","Cloudflare CDN 站点":"Cloudflare CDN websites","Cloudflare CDN 访问设置":"Cloudflare CDN access settings","Cloudflare Workers/Pages 可用请求数统计":"Cloudflare Workers/Pages request usage","Cloudflare 官方公告（英文/中文都有）：":"Official Cloudflare announcements (available in English and Chinese):","Cloudflare 对应域名 → 网络 (Network) → gRPC。":"In Cloudflare, open the relevant domain → Network → gRPC.","Cloudflare 面板":"Cloudflare Dashboard","DNS 没被覆盖":"DNS was not overwritten","ECH 与浏览器指纹冲突":"ECH conflicts with the browser fingerprint","ECH 只做一件事：":"ECH has one purpose:","ECH 小课堂":"ECH Quick Guide","ECH 已生效，地址藏好了":"ECH is active; the address is hidden","ECH（Encrypted ClientHello）仅在":"ECH (Encrypted ClientHello) is only available when","EchConfig DNS服务":"ECHConfig DNS service","EchConfig 解析域名":"ECHConfig resolver domain","Encrypted Client Hello。把上面那句话整段加密，域名自然也就藏住了。":"Encrypted Client Hello encrypts the entire message above, hiding the domain as well.","H2/H3 连接的保活心跳间隔（秒），只支持整数；0 表示使用内核默认，负数表示关闭保活。":"Keep-alive heartbeat interval for H2/H3 connections (seconds). Integers only; 0 uses the core default, and negative values disable keep-alive.","HTTP全局路径":"Global HTTP path","HTTP标准路径":"Standard HTTP path","IP 地址":"IP address","IPv6 要加方括号":"IPv6 addresses must be enclosed in square brackets","IP库":"IP database","IP库导入":"Import IP database","IP类型":"IP type","PROXYIP / 其他代理":"PROXYIP / Other Proxies","PROXYIP路径":"PROXYIP path","Pages 部署入口":"Pages deployment entry","SNI-Tap · SNI 域名探测器":"SNI-Tap · SNI domain detector","SOCKS5全局路径":"Global SOCKS5 path","SOCKS5标准路径":"Standard SOCKS5 path","TLS / 握手":"TLS / Handshake","Tor 网络":"Tor network","UUIDv4标准":"UUIDv4 standard","UsageAPI地址":"UsageAPI URL","UsageAPI（支持多账号统计）":"UsageAPI (supports multiple-account statistics)","VPN 连线":"VPN connection","W/P 请求使用情况":"Workers/Pages request usage","WebSocket 速度快！(适合大多数场景)":"WebSocket is fast! (Suitable for most scenarios)","XHTTP 长连接不断流！(适合AI长思考、单线程下载)":"XHTTP persistent connections! (Suitable for long AI sessions and single-threaded downloads)","XHTTP: Beyond REALITY（XMUX 参数说明）":"XHTTP: Beyond REALITY (XMUX parameter guide)","XHTTP前置条件":"XHTTP prerequisites","Xray 内核":"Xray core","aes-128-gcm（CPU消耗少速度快）":"aes-128-gcm (lower CPU usage and faster)","aes-256-gcm（在性能不佳的老设备上，加解密速度会变慢）":"aes-256-gcm (encryption and decryption may be slower on older, low-performance devices)","chrome（支持ECH）":"Chrome (supports ECH)","firefox（支持ECH）":"Firefox (supports ECH)","gun 普通模式":"Gun standard mode","multi 并发模式":"Multi-concurrency mode","· 命中":"· Matched","· 您访问CFCDN站点所使用的落地IP":"· Exit IP used to access Cloudflare CDN sites","· 您访问墙外站点所使用的IP":"· IP used to access sites outside the network filter","↻ 刷新列表":"↻ Refresh list","⏳ 正在拉取 CF 优选工具目录…":"⏳ Fetching the Cloudflare IP selection tools…","☁️ 关闭 TLS 前，请确认以下三点：":"☁️ Before disabling TLS, confirm the following three points:","⚠️ gRPC 功能提示":"⚠️ gRPC feature notice","⚠️ 关闭 TLS传输层加密":"⚠️ Disable TLS transport encryption","⚠️ 域名配置提示":"⚠️ Domain configuration notice","⚠️ 注意：":"⚠️ Important:","⚠️ 清除 Cloudflare 配置":"⚠️ Clear Cloudflare settings","⚠️ 清除 Telegram 配置":"⚠️ Clear Telegram settings","⚠️ 缺点：易受运营商阻断，阻断时无法使用":"⚠️ Disadvantage: may be blocked by network operators; unavailable when blocked","⚠️ 缺点：更换网络运营商环境后需重新优选":"⚠️ Disadvantage: re-run IP selection after changing network operators","⚠️ 缺点：需下载客户端，在本地设备上运行":"⚠️ Disadvantage: requires downloading and running a client on your device","⚠️ 重置配置":"⚠️ Reset settings","✅ 优点：开箱即用，一劳永逸":"✅ Advantage: ready to use with no recurring setup","✅ 优点：无需安装，即开即用":"✅ Advantage: no installation required; use it immediately","✅ 优点：灵活多变，功能丰富":"✅ Advantage: flexible and feature-rich","✅ 总结：最终流量会以":"✅ Summary: the final traffic will be routed through","✍️ 自己填写":"✍️ Enter manually","❌ 工具目录拉取失败，请检查网络后重试":"❌ Failed to fetch the tool list. Check your network and try again.","一行一条":"One item per line","一行填一条，可加":"Enter one item per line; you can add","一行拆开看":"Split into separate lines","下载客户端在本地设备上运行，灵活多变，功能性更多":"Download and run the client locally for more flexibility and features","不会使用当前域名":"The current domain will not be used","不再反复掉线":"No more repeated disconnections","不是。用一句话区分：":"No. Here is the difference in one sentence:","不是，两件完全不同的事。":"No. These are two completely different things.","不用懂技术名词，用人话讲清楚它是啥、为啥要开、怎么验":"No jargon: what it is, why to enable it, and how to verify it","两个常见误区":"Two common misconceptions","两步就够":"Just two steps","中间那个只看信封、不拆信的检查站。":"It is like a checkpoint that checks the envelope without opening the letter.","为什么不能用 Cloudflare 那个测试网页判断？":"Why can’t the Cloudflare test page verify this?","为当前域名开启":"Enable for the current domain","也可以用":"You can also use","井号后面是备注":"Text after the hash (#) is a remark","什么是 ECH":"What is ECH?","从外部列表动态取，可随时更新":"Loaded dynamically from an external list and can be updated at any time","代理协议":"Proxy protocol","代理服务器":"Proxy server","代理来源":"Proxy source","任意一项":"Any one of the options","优选IP":"Preferred IP","优选IPv4":"Preferred IPv4","优选入口":"Preferred entry","优选域名/IP:":"Preferred domain/IP:","优选延迟":"Preferred latency","优选接口":"Preferred API","优选端口":"Preferred port","优选类型":"Preferred type","优选结果":"Selection results","优选订阅生成器":"Preferred subscription generator","优选订阅生成器（抄作业，直接使用大佬优选好的结果）":"Preferred subscription generator (use results selected by the community)","传输":"Transport","传输协议，使用前请确认以下两点：":"Before using this transport protocol, confirm the following two points:","作为":"As","你的浏览器":"your browser","你自己的节点域名":"your own node domain","你连到 Cloudflare 的入口":"the entry point you use to connect to Cloudflare","你连的是哪个域名，全网可见":"The domain you connect to is visible to everyone","使用 chrome 指纹并开启 ECH":"Use the Chrome fingerprint and enable ECH","使用 firefox 指纹并开启 ECH":"Use the Firefox fingerprint and enable ECH","使用「客户端自动协商」":"Use “Client Auto-Negotiation”","保存并应用":"Save and Apply","保活心跳间隔（秒）":"Keep-alive heartbeat interval (seconds)","免费小工具":"Free utilities","全系支持":"Supported across all editions","全选":"Select All","全部":"All","关于 ALPN 协议协商":"About ALPN negotiation","关闭 ECH":"Disable ECH","内核运行失败":"Core failed to start","再问几句":"Ask a few more questions","删除":"Delete","加密数据":"Encrypted data","匹配节点配置模板":"Match node configuration template","区域 (Region)":"Region","占比":"Percentage","卫星网络":"Satellite network","发现目标也在 Cloudflare":"The destination is also hosted on Cloudflare","取消重置":"Cancel Reset","启用自动获取":"Enable automatic retrieval","响应延迟":"Response latency","回到客户端，更新一次订阅":"Return to your client and update the subscription","回答几个问题，帮你从当前可用的模板里挑一个。":"Answer a few questions to choose from the available templates.","已选 0 个":"0 selected","已验可用 · 选中即添加":"Verified as available · Select to add","并发线程":"Concurrent threads","延迟(ms)":"Latency (ms)","开了 ECH":"ECH is enabled","开了 ECH 的线路":"Lines with ECH enabled","开了还是连不上？按这三条查":"Still can’t connect? Check these three items","保存后，订阅配置里会多出 ECH 相关参数。只勾不保存，后面全白搭。":"After saving, ECH-related parameters will be added to the subscription. Checking the box without saving will not apply the setting.","在线优选":"Online IP selection","在线优选IP":"Online preferred IP","在线优选域名":"Online preferred domain","地址已隐藏":"Address is hidden","地址暴露":"Address is exposed","地址（必填）":"Address (required)","地理位置":"Location","场景一：访问非 Cloudflare CDN 站点":"Scenario 1: Accessing a site outside Cloudflare CDN","场景二：访问 Cloudflare CDN 站点":"Scenario 2: Accessing a Cloudflare CDN site","域名":"Domain","域名 / IP":"Domain / IP","备注（可省）":"Remark (optional)","外部跳板，帮 Worker 继续访问":"An external relay that lets the Worker continue accessing the destination","官方文档：":"Official documentation:","实际落地IP 由 PROXYIP/代理 决定":"The actual exit IP is determined by PROXYIP or the configured proxy","实际落地IP 由 优选域名/IP 决定":"The actual exit IP is determined by the selected domain/IP","客户端自动协商":"Client Auto-Negotiation","打开使用教程":"Open the usage guide","打开开关、更新订阅，":"Enable the switch and update the subscription,","抓到的是这个":"This is what was captured","拉脱维亚":"Latvia"},"fa":{"登录设置页面":"ورود به پنل","管理后台":"پنل مدیریت","加载中...":"در حال بارگذاری…","立即登录":"ورود","请输入您的管理员密码":"رمز عبور مدیر را وارد کنید","背景内容":"محتوای پس‌زمینه","毛玻璃效果遮盖层":"لایه شیشه‌ای محو","登录框容器":"کادر ورود","强力驱动":"قدرت‌گرفته از","由":"ارائه‌شده توسط","🐣 我是小白！我想简单点！":"🐣 حالت ساده","⚠️重置配置":"⚠️ بازنشانی تنظیمات","⚠️ 重置配置":"⚠️ بازنشانی تنظیمات","👋退出登录":"👋 خروج از حساب","Cloudflare Workers/Pages 使用统计模块":"آمار مصرف Cloudflare Workers / Pages","W/P 请求使用情况":"وضعیت درخواست‌های W/P","今日请求用量":"مصرف درخواست‌های امروز","项目":"مورد","数量":"تعداد","占总量":"سهم از کل","占配额":"سهم از سهمیه","Workers 请求":"درخواست‌های Workers","Pages 请求":"درخواست‌های Pages","剩余额度":"سهمیه باقی‌مانده","剩余":"باقی‌مانده","北京时间 8:00 重置":"بازنشانی ساعت ۸:۰۰ به وقت پکن","距每日重置":"زمان تا بازنشانی روزانه","清零 · 日配额":"صفر شدن · سهمیه روزانه","更新于 --:--":"آخرین به‌روزرسانی: --:--","网络信息模块":"اطلاعات شبکه","当前网络信息":"اطلاعات شبکه فعلی","国内测试":"آزمایش داخل کشور","国外测试":"آزمایش خارج از کشور","墙外测试":"آزمایش دسترسی خارج از کشور","漏网之鱼":"دسترسی بدون محدودیت","延迟测试卡片":"کارت آزمایش تأخیر","卡片将通过JavaScript动态生成":"کارت‌ها به‌صورت پویا ساخته می‌شوند","模块1: 订阅链接":"بخش ۱: لینک اشتراک","获取节点链接":"دریافت لینک نود","节点链接格式":"قالب لینک نود","📱二维码":"📱 کد QR","复制节点":"کپی نود","自适应订阅":"اشتراک تطبیقی","怎么改?":"چطور تغییرش بدهم؟","复制订阅":"کپی اشتراک","Base64订阅":"اشتراک Base64","Clash订阅":"اشتراک Clash","SingBox订阅":"اشتراک Sing-box","模块2: 编辑订阅生成":"بخش ۲: ساخت و ویرایش اشتراک","优选订阅生成":"سازنده اشتراک بهینه","优选订阅模式":"حالت ساخت اشتراک بهینه","优选订阅生成器（抄作业，直接使用大佬优选好的结果）":"استفاده از نتایج آماده بهینه‌سازی","随机优选（根据订阅时的网络自动下发对应网络的官方优选）":"انتخاب تصادفی بر اساس شبکه هنگام دریافت اشتراک","自定义订阅（支持汇聚订阅）":"اشتراک سفارشی (پشتیبانی از تجمیع اشتراک‌ها)","随机优选数量":"تعداد انتخاب تصادفی","指定优选端口":"پورت بهینه مشخص","随机端口":"پورت تصادفی","自定义优选":"انتخاب بهینه سفارشی","优选订阅生成器":"سازنده اشتراک بهینه","开始优选":"شروع انتخاب بهینه","订阅接口":"رابط اشتراک","链式代理":"پراکسی زنجیره‌ای","取消":"لغو","保存":"ذخیره","模块3: 详细配置信息":"بخش ۳: جزئیات پیکربندی","详细配置信息":"جزئیات تنظیمات","订阅名称":"نام اشتراک","节点协议":"پروتکل نود","加密方式":"روش رمزنگاری","传输协议":"پروتکل انتقال","连接复用":"استفاده مجدد از اتصال","启用":"فعال‌سازی","关闭":"بستن","⚙️ 参数配置":"⚙️ تنظیمات پارامتر","⚙️参数配置":"⚙️ تنظیمات پارامتر","gRPC模式":"حالت gRPC","获取当前UA":"دریافت User-Agent فعلی","指纹伪装":"جعل اثرانگشت TLS","跳过证书验证":"نادیده‌گرفتن اعتبار گواهی","随机伪装路径":"مسیر تصادفی استتار","启用0-RTT(ed=2560)":"فعال‌سازی 0-RTT (ed=2560)","启用分片(Shadowrocket)":"فعال‌سازی تکه‌بندی (Shadowrocket)","启用分片(Happ)":"فعال‌سازی تکه‌بندی (Happ)","模块3.5: ECH 设置(实验性质)":"بخش ۳.۵: تنظیمات ECH (آزمایشی)","ECH 设置":"تنظیمات ECH","这是啥?":"این چیست؟","EchConfig DNS服务":"سرویس DNS برای EchConfig","EchConfig 解析域名":"دامنه دریافت EchConfig","模块4: 反代落地设置":"بخش ۴: تنظیمات پراکسی خروجی","Cloudflare CDN 访问设置":"تنظیمات دسترسی Cloudflare CDN","反代模式":"حالت پراکسی معکوس","其他代理":"سایر پراکسی‌ها","✨ 推荐":"✨ پیشنهادی","全球":"جهانی","亚洲":"آسیا","欧洲":"اروپا","香港":"هنگ‌کنگ","新加坡":"سنگاپور","日本":"ژاپن","韩国":"کره جنوبی","印度":"هند","英国":"بریتانیا","法国":"فرانسه","德国":"آلمان","荷兰":"هلند","瑞典":"سوئد","芬兰":"فنلاند","波兰":"لهستان","俄罗斯":"روسیه","瑞士":"سوئیس","拉脱维亚":"لتونی","美国":"ایالات متحده","加拿大":"کانادا","模块5: 订阅转换配置":"بخش ۵: تنظیمات تبدیل اشتراک","模块6: 消息通知设置":"بخش ۶: اعلان‌ها","模块7: 查看所有日志":"بخش ۷: گزارش‌ها","全部日志":"همه گزارش‌ها","查看操作日志":"مشاهده گزارش عملیات","查看更新日志":"مشاهده یادداشت انتشار","更新日志":"یادداشت انتشار","最新版本":"آخرین نسخه","当前使用":"نسخه در حال استفاده","版本信息与升级入口":"اطلاعات نسخه و به‌روزرسانی","确定":"تأیید","确定重置":"تأیید بازنشانی","取消重置":"لغو بازنشانی","确定清除":"پاک‌سازی را تأیید کنید","保存并应用":"ذخیره و اعمال","返回修改":"بازگشت برای ویرایش","确认切换":"تأیید تغییر","确认开启":"تأیید فعال‌سازی","可用性验证":"بررسی دسترس‌پذیری","全部":"همه","添加":"افزودن","复制":"کپی","详情":"جزئیات","示例":"نمونه","等待":"در انتظار","检测中":"در حال بررسی","暂无结果":"نتیجه‌ای وجود ندارد","请先选择地区":"ابتدا یک منطقه انتخاب کنید","选择代理:":"انتخاب پراکسی:","目标地区:":"منطقه مقصد:","优选域名/IP:":"دامنه / IP بهینه:","默认端口:":"پورت پیش‌فرض:","节点名称:":"نام نود:","预设模板":"قالب‌های آماده","PROXYIP路径":"مسیر PROXYIP","SOCKS5标准路径":"مسیر استاندارد SOCKS5","SOCKS5全局路径":"مسیر سراسری SOCKS5","HTTP标准路径":"مسیر استاندارد HTTP","HTTP全局路径":"مسیر سراسری HTTP","🌐 选择目标代理":"🌐 انتخاب پراکسی مقصد","🏳️‍🌈 选择目标地区":"🏳️‍🌈 انتخاب منطقه مقصد","🗑️清除配置":"🗑️ پاک‌کردن تنظیمات","📋 所有操作日志":"📋 همه گزارش‌های عملیات","🤖 TelegramBot 通知参数配置":"🤖 تنظیمات اعلان Telegram Bot","☁️ Workers/Pages 可用请求数统计":"☁️ آمار درخواست‌های Workers / Pages","🚀 开始优选":"🚀 شروع بهینه‌سازی","💻 本地优选工具":"💻 ابزار بهینه‌سازی محلی","🔌 订阅接口":"🔌 رابط اشتراک","🔗 添加链式代理节点":"🔗 افزودن نود پراکسی زنجیره‌ای","💎 生成专属 Snippet.js 源码":"💎 ساخت کد اختصاصی Snippet.js","节点域名管理":"مدیریت دامنه نود","⚙️ 路径模板配置":"⚙️ تنظیم الگوی مسیر","🔒 获取更多 SOCKS5":"🔒 دریافت SOCKS5 بیشتر","🌐 获取更多 HTTP":"🌐 دریافت HTTP بیشتر","🌐 获取更多 HTTPS":"🌐 دریافت HTTPS بیشتر","⚠️ gRPC 功能提示":"⚠️ راهنمای قابلیت gRPC","⚠️ 关闭 TLS传输层加密":"⚠️ غیرفعال‌کردن رمزنگاری TLS","⚠️ 域名配置提示":"⚠️ راهنمای تنظیم دامنه","🔗 连接复用详细设置":"🔗 تنظیمات جزئی استفاده مجدد از اتصال","配置向导与帮助":"راهنما و راه‌اندازی","节点配置向导":"راهنمای پیکربندی نود","常见问题汇总":"پرسش‌های متداول","正在加载…":"در حال بارگذاری…","正在加载...":"در حال بارگذاری…","节点阻断测试":"آزمایش مسدودشدن دامنه نود","打开节点域名管理":"بازکردن مدیریت دامنه نود","怎么开启":"چطور فعال کنم؟","怎么验证":"چطور بررسی کنم؟","什么是 ECH":"ECH چیست؟","关闭 ECH":"غیرفعال‌کردن ECH","我知道风险，继续使用":"ریسک را می‌پذیرم؛ ادامه بده","使用「客户端自动协商」":"استفاده از «توافق خودکار کلاینت»","使用 chrome 指纹并开启 ECH":"استفاده از اثرانگشت Chrome و فعال‌سازی ECH","使用 firefox 指纹并开启 ECH":"استفاده از اثرانگشت Firefox و فعال‌سازی ECH","我准备好了":"آماده‌ام","我知道了！24小时内不再提示！":"متوجه شدم؛ تا ۲۴ ساعت دیگر نمایش نده","还原默认参数":"بازگردانی پارامترهای پیش‌فرض","匹配节点配置模板":"انتخاب قالب پیکربندی نود","切换节点配置":"تغییر پیکربندی نود","加载中，请稍候":"در حال بارگذاری، لطفاً صبر کنید","-- 加载中，请稍候 --":"— در حال بارگذاری، لطفاً صبر کنید —","主题切换按钮":"دکمه تغییر پوسته","太阳图标 (日间模式显示)":"نماد خورشید (حالت روشن)","月亮图标 (夜间模式显示)":"نماد ماه (حالت تاریک)","一行一条":"هر خط یک مورد","自定义":"سفارشی","域名":"دامنه","端口":"پورت","启用自动获取":"فعال‌سازی دریافت خودکار","启用全局代理":"فعال‌سازی پراکسی سراسری","代理协议":"پروتکل پراکسی","订阅转换后端":"موتور تبدیل اشتراک","订阅转换配置文件":"فایل تنظیمات تبدیل اشتراک","仅输出节点信息":"فقط خروجی اطلاعات نود","插入节点类型":"نوع نود درج‌شده","基础节点排序":"ترتیب پایه نودها","展开规则全文":"نمایش کامل قوانین","Telegram Bot 通知设置":"تنظیمات اعلان ربات تلگرام","消息通知设置":"تنظیمات اعلان‌ها","选择统计方案":"انتخاب روش آمارگیری","UsageAPI地址":"آدرس UsageAPI","请前往":"لطفاً مراجعه کنید","更新日志弹窗":"پنجره تغییرات نسخه","二维码弹窗":"پنجره QR Code","保存二维码":"ذخیره کد QR","复制 Worker 源码":"کپی کد Worker","下载 Worker.js 文件":"دریافت فایل Worker.js","下载 Pages.zip 压缩包":"دریافت فایل فشرده Pages.zip","上传到 Cloudflare Workers":"بارگذاری در Cloudflare Workers","上传到 Cloudflare Pages":"بارگذاری در Cloudflare Pages","粘贴到 Cloudflare Workers":"چسباندن در Cloudflare Workers","已是最新版本，无需操作":"نسخه به‌روز است؛ نیازی به اقدام نیست","关于 edgetunnel":"درباره EdgeTunnel","管理后台容器":"محیط پنل مدیریت","未设置 管理员密码":"گذرواژه مدیر تنظیم نشده است","未绑定 KV命名空间":"فضای نام KV متصل نشده است","轻载":"بار سبک","· 北京时间":"· به وقت پکن","· 您访问国内站点所使用的IP":"· IP مورد استفاده برای دسترسی به وب‌سایت‌های داخل کشور","· 您访问没有被封的国外站点所使用的IP":"· IP مورد استفاده برای دسترسی به وب‌سایت‌های خارجیِ در دسترس","· 您访问CFCDN站点所使用的落地IP":"· IP خروجی هنگام دسترسی به سایت‌های پشت CDN کلادفلر","· 您访问墙外站点所使用的IP":"· IP مورد استفاده برای دسترسی به سایت‌های خارج از شبکه محدودشده","是由您梯子的":"به قوانین مسیریابی کلاینت شما","分流规则":"قواعد مسیریابی","决定的，":"بستگی دارد؛","国外测试、谷歌":"آزمایش خارج از کشور و Google","决定的，而":"تعیین می‌شود؛ درحالی‌که","CF、ChatGPT、推特":"Cloudflare، ChatGPT و X","决定的。":"تعیین می‌شود.","节点域名":"دامنه نود","或":"یا","优选域名/IP":"دامنه/IP بهینه","代理资源来自 Github、":"منابع پراکسی از GitHub و","频道、OTC大佬 等开源社区。":"جوامع متن‌باز و کانال‌های تخصصی گردآوری شده‌اند.","点击整行复制":"برای کپی روی کل ردیف کلیک کنید","识别线路":"تشخیص مسیر","落地 IP：":"IP خروجی:","信封正面 · 收件地址":"روی پاکت · نشانی مقصد","低于这个版本请先升级":"برای نسخه‌های پایین‌تر، ابتدا به‌روزرسانی کنید","抓到的是这个":"مقداری که شناسایی شد:","订阅TOKEN":"توکن اشتراک","方式 1：动态关联":"روش ۱: پیوند پویا","♻️ 修改项目变量":"♻️ ویرایش متغیرهای پروژه","修改变量":"ویرایش متغیر","方式 2：手动固定":"روش ۲: تنظیم دستی","📌 直接赋值 UUID":"📌 تعیین مستقیم UUID","⚠️ 重要提示：":"⚠️ نکته مهم:","#备注":"# توضیحات","填写规则":"قواعد ورود اطلاعات","项目必须部署在":"پروژه باید روی","（不是 Pages）。":"(نه Pages) مستقر شود.","否":"خیر","是":"بله","怎么填?":"چطور وارد کنم؟","aes-128-gcm（CPU消耗少速度快）":"aes-128-gcm (مصرف پردازنده کمتر و سرعت بیشتر)","aes-256-gcm（在性能不佳的老设备上，加解密速度会变慢）":"aes-256-gcm (در دستگاه‌های قدیمی و ضعیف‌تر، رمزگذاری و رمزگشایی کندتر است)","启用（开启TLS，速度不会比VLESS/Trojan更快，因为Shadowsocks自带AEAD加密）":"فعال (با روشن‌کردن TLS، سرعت از VLESS/Trojan بیشتر نمی‌شود؛ چون Shadowsocks رمزنگاری AEAD داخلی دارد)","WebSocket 速度快！(适合大多数场景)":"WebSocket سریع است! (مناسب بیشتر کاربردها)","XHTTP 长连接不断流！(适合AI长思考、单线程下载)":"XHTTP با اتصال پایدار و بدون قطع‌شدن! (مناسب پردازش طولانی هوش مصنوعی و دانلود تک‌ریسمانی)","gun 普通模式":"gun: حالت معمولی","multi 并发模式":"multi: حالت هم‌زمان","客户端自动协商":"مذاکره خودکار توسط کلاینت","chrome（支持ECH）":"Chrome (سازگار با ECH)","firefox（支持ECH）":"Firefox (سازگار با ECH)","北美":"آمریکای شمالی","💡 也可直接在输入框中填写任意 PROXYIP 域名 / IP":"💡 همچنین می‌توانید دامنه یا IP دلخواه PROXYIP را مستقیماً در کادر وارد کنید","因为KV空间有限，所以只保留4MB的操作日志，当日志大小超过该容量会自动清理最老的日志记录。":"به‌دلیل محدودیت فضای KV، فقط ۴ مگابایت از گزارش عملیات نگهداری می‌شود. با عبور حجم گزارش‌ها از این مقدار، قدیمی‌ترین موارد به‌صورت خودکار پاک می‌شوند.","隐藏彩蛋 · EASTER EGG":"بخش مخفی · EASTER EGG","Telegram Web 代理":"پراکسی وب تلگرام","扫码或复制链接，导入到任意客户端":"با اسکن QR یا کپی لینک، آن را در کلاینت دلخواه وارد کنید","在 Telegram 内扫码":"اسکن در تلگرام","服务器 SERVER":"سرور SERVER","密钥 SECRET":"کلید SECRET","tg:// 深度链接":"پیوند عمیق tg://","https:// 分享链接":"لینک اشتراک https://","一键导入 TG WEB 代理":"واردکردن پراکسی وب تلگرام با یک کلیک","代理实现基于开源项目":"پیاده‌سازی پراکسی بر پایه پروژه متن‌باز","扫码导入":"واردکردن با اسکن QR","正在生成二维码…":"در حال ساخت کد QR…","链接过长":"لینک بیش از حد طولانی است","订阅链接":"لینک اشتراک","纠错 高":"تصحیح خطا: بالا","用手机相机，或在客户端内「扫一扫」导入":"با دوربین گوشی یا گزینه «اسکن» داخل کلاینت، آن را وارد کنید","当前版本":"نسخه فعلی","需要更新":"نیازمند به‌روزرسانی","已发布":"منتشرشده","有新版本可用，复制最新源码重新部署即可完成升级":"نسخه جدید در دسترس است؛ سورس جدید را کپی و دوباره Deploy کنید تا به‌روزرسانی انجام شود","当前为预览版，版本号高于线上发布":"این نسخه پیش‌نمایش است و شماره آن از نسخه منتشرشده بالاتر است","选择部署方式":"انتخاب روش استقرار","每次发布自动同步 · 由新到旧排列":"همگام‌سازی خودکار با هر انتشار · مرتب‌شده از جدید به قدیم","等待加载更新日志...":"در انتظار بارگذاری یادداشت انتشار…","内容来自仓库 CHANGELOG":"محتوا از CHANGELOG مخزن دریافت می‌شود","关于 跳过证书验证":"درباره نادیده‌گرفتن اعتبارسنجی گواهی","重要更新：":"به‌روزرسانی مهم:","核心安全策略调整":"تغییر در سیاست امنیتی اصلی","影响范围：":"موارد تحت تأثیر:","如果你的客户端（如":"اگر کلاینت شما (مانند","等）使用的是":"و موارد مشابه) از","Xray 内核":"هسته Xray","，则开启该功能将导致":"استفاده می‌کند، فعال‌کردن این قابلیت باعث می‌شود","内核运行失败":"هسته اجرا نشود","关于 ALPN 协议协商":"درباره مذاکره پروتکل ALPN","您当前选择的 ALPN 选项为「":"گزینه ALPN انتخاب‌شده فعلی شما «","高级配置项":"پیشرفته","设置不当可能导致节点与您的客户端或网络环境不兼容，":"است. تنظیم نادرست آن ممکن است باعث ناسازگاری نود با کلاینت یا شبکه شما شود؛","最坏情况下节点将无法建立连接":"در بدترین حالت، نود قادر به برقراری اتصال نخواهد بود","。如果您不确定该选项的含义与影响，建议保持默认的「客户端自动协商」，由客户端自行完成协议协商。":"اگر از مفهوم و تأثیر این گزینه مطمئن نیستید، مقدار پیش‌فرض «مذاکره خودکار توسط کلاینت» را حفظ کنید تا کلاینت خودش مذاکره را انجام دهد.","ECH 与浏览器指纹冲突":"ناسازگاری ECH با اثرانگشت مرورگر","您已开启 ECH，但当前选择的浏览器指纹「":"ECH را فعال کرده‌اید، اما اثرانگشت مرورگر انتخاب‌شده «","」不支持 ECH。":"» از ECH پشتیبانی نمی‌کند.","ECH（Encrypted ClientHello）仅在":"ECH (Encrypted ClientHello) فقط با اثرانگشت","指纹下生效。请选择处理方式：切换到支持的浏览器指纹以保留 ECH，或关闭 ECH。":"فعال می‌شود. برای ادامه، یا به اثرانگشت سازگار تغییر دهید یا ECH را خاموش کنید.","重置配置将会初始化所有设置，包括订阅生成、节点信息、反代配置等。此操作不可撤销，请谨慎操作。":"بازنشانی، تمام تنظیمات از جمله ساخت اشتراک، اطلاعات نود و تنظیمات پراکسی را به حالت اولیه برمی‌گرداند. این عملیات قابل بازگشت نیست؛ با احتیاط ادامه دهید.","确定是否完全重置配置？":"آیا مطمئن هستید که می‌خواهید تمام تنظیمات را بازنشانی کنید؟","⚠️ 清除 Telegram 配置":"⚠️ پاک‌کردن تنظیمات تلگرام","清除 Telegram Bot 通知配置后，将无法继续接收 Telegram 消息通知。此操作不可撤销，请谨慎操作。":"پس از پاک‌کردن تنظیمات اعلان Telegram Bot، دیگر پیام‌های اطلاع‌رسانی تلگرام را دریافت نخواهید کرد. این عملیات قابل بازگشت نیست؛ با احتیاط ادامه دهید.","确定是否清除 Telegram 通知配置？":"آیا مطمئن هستید که می‌خواهید تنظیمات اعلان تلگرام را پاک کنید؟","⚠️ 清除 Cloudflare 配置":"⚠️ پاک‌کردن تنظیمات Cloudflare","清除 Cloudflare 配置后，将无法继续统计 Workers/Pages 的请求数。此操作不可撤销，请谨慎操作。":"پس از پاک‌کردن تنظیمات Cloudflare، امکان آمارگیری درخواست‌های Workers/Pages وجود نخواهد داشت. این عملیات قابل بازگشت نیست؛ با احتیاط ادامه دهید.","确定是否清除 Cloudflare 通知配置？":"آیا مطمئن هستید که می‌خواهید تنظیمات اعلان Cloudflare را پاک کنید؟","⚙️ 订阅转换后端":"⚙️ سرویس تبدیل اشتراک","自定义后端地址":"آدرس سفارشی سرویس پشتیبان","请选择统计方案":"روش آمارگیری را انتخاب کنید","UsageAPI（支持多账号统计）":"UsageAPI (پشتیبانی از آمار چندحسابی)","💡 支持多账号汇总，可通过部署":"💡 تجمیع آمار چند حساب پشتیبانی می‌شود؛ با استقرار","项目获取 UsageAPI 地址":"پروژه می‌توانید آدرس UsageAPI را دریافت کنید","请选择一种优选方式":"روش بهینه‌سازی را انتخاب کنید","在线优选IP":"بهینه‌سازی آنلاین IP","推荐":"پیشنهادی","通过浏览器实时进行在线优选，兼容性高，有浏览器就能进行":"بهینه‌سازی آنلاین از طریق مرورگر؛ سازگاری بالا و بدون نیاز به نرم‌افزار جداگانه","✅ 优点：无需安装，即开即用":"✅ مزیت: بدون نصب و آماده استفاده","⚠️ 缺点：易受运营商阻断，阻断时无法使用":"⚠️ محدودیت: ممکن است توسط اپراتور مسدود شود و در زمان اختلال قابل استفاده نباشد","在线优选域名":"دامنه بهینه‌سازی آنلاین","稳定":"پایدار","访问官方在线优选域名站点，直接使用现成的优选结果，无需自己操作":"به وب‌سایت رسمی نتایج بهینه‌سازی مراجعه می‌کند و از نتایج آماده استفاده می‌کند؛ نیازی به انجام دستی نیست","✅ 优点：开箱即用，一劳永逸":"✅ مزیت: آماده استفاده و بدون تنظیمات اضافی","⚠️ 缺点：更换网络运营商环境后需重新优选":"⚠️ محدودیت: پس از تغییر اپراتور یا شبکه ممکن است نیاز به بهینه‌سازی مجدد باشد","本地优选IP":"بهینه‌سازی محلی IP","下载客户端在本地设备上运行，灵活多变，功能性更多":"کلاینت را دانلود و روی دستگاه خود اجرا کنید؛ انعطاف و امکانات بیشتری دارد","✅ 优点：灵活多变，功能丰富":"✅ مزیت: انعطاف‌پذیر و دارای امکانات متنوع","⚠️ 缺点：需下载客户端，在本地设备上运行":"⚠️ محدودیت: نیازمند دانلود کلاینت و اجرا روی دستگاه محلی","选择一款工具，点击「前往 GitHub」即可在新窗口查看与下载":"یک ابزار انتخاب کنید و روی «رفتن به GitHub» بزنید تا در پنجره جدید آن را ببینید و دانلود کنید","欢迎开源优选项目投稿":"از مشارکت در پروژه‌های متن‌باز بهینه‌سازی استقبال می‌کنیم","正在检测网络环境…":"در حال بررسی محیط شبکه…","在线优选":"بهینه‌سازی آنلاین","待选列表":"فهرست موارد در انتظار انتخاب","IP库":"مخزن IP","IP库导入":"واردکردن فهرست IP","优选延迟":"تأخیر بهینه‌سازی","高级设置":"تنظیمات پیشرفته","待测数量、超时、并发、端口":"تعداد موارد، مهلت پاسخ، هم‌زمانی و پورت","待测IP数":"تعداد IPهای قابل بررسی","超时时间 ms":"مهلت پاسخ (ms)","并发线程":"رشته‌های هم‌زمان","优选端口":"پورت بهینه","0 行":"۰ سطر","等待网络检测":"در انتظار بررسی شبکه","优选结果":"نتایج بهینه‌سازی","0 个可用":"۰ مورد در دسترس","IP类型":"نوع IP","优选类型":"نوع بهینه‌سازی","国家地区":"کشور / منطقه","数据中心":"مرکز داده","延迟(ms)":"تأخیر (ms)","速度(Mbps)":"سرعت (Mbps)","反选":"معکوس‌کردن انتخاب","重置":"بازنشانی","已选 0 个":"۰ مورد انتخاب شده","的探索与贡献。":"به‌خاطر پژوهش و مشارکت ایشان.","红牌警告":"هشدار جدی","检测到当前网络出口不是 CN 直连":"تشخیص داده شد که خروجی شبکه فعلی مستقیماً از چین نیست","查看详细响应内容":"مشاهده جزئیات پاسخ","本地优选":"بهینه‌سازی محلی","将优选作为PROXYIP":"استفاده از IP بهینه به‌عنوان PROXYIP","接口结果:":"نتیجه API:","追加API":"افزودن API","追加结果":"افزودن نتیجه","代理来源":"منبع پراکسی","✍️ 自己填写":"✍️ ورود دستی","支持 socks5 / http / https / turn / sstp":"پشتیبانی از socks5 / http / https / turn / sstp","🎁 CM代理池":"🎁 مخزن پراکسی CM","已验可用 · 选中即添加":"بررسی‌شده و قابل استفاده · با انتخاب اضافه می‌شود","↻ 刷新列表":"↻ تازه‌سازی فهرست","选择代理后显示落地位置":"پس از انتخاب پراکسی، محل IP خروجی نمایش داده می‌شود","链式代理:":"پراکسی زنجیره‌ای:","等待源码混淆重组":"در انتظار بازسازی و مبهم‌سازی سورس","🤔 为什么需要反代模式？PROXYIP又是什么？":"🤔 چرا به حالت پراکسی معکوس نیاز داریم؟ PROXYIP چیست؟","场景一：访问非 Cloudflare CDN 站点":"سناریوی اول: دسترسی به وب‌سایت‌های خارج از CDN کلادفلر","例如：油管、谷歌。Worker 可以直接访问，不需要先找 PROXYIP。":"برای نمونه YouTube و Google. Worker می‌تواند مستقیماً به آن‌ها دسترسی پیدا کند و نیازی به PROXYIP ندارد.","实际落地IP 由 优选域名/IP 决定":"IP خروجی واقعی را دامنه یا IP بهینه تعیین می‌کند","你连到 Cloudflare 的入口":"شما به نقطه ورودی Cloudflare متصل می‌شوید","就近机房处理请求":"درخواست توسط نزدیک‌ترین مرکز داده پردازش می‌شود","油管 / 谷歌":"YouTube / Google","非 Cloudflare CDN 站点":"وب‌سایت‌های خارج از CDN کلادفلر","由优选 IP 指向的 Cloudflare 机房决定。比如优选到新加坡 CF，目标站看到的通常就是新加坡附近的 CF 出口。":"این موضوع را مرکز داده Cloudflare که IP بهینه به آن اشاره می‌کند تعیین می‌کند. برای مثال، اگر IP بهینه در سنگاپور باشد، سایت مقصد معمولاً خروجی Cloudflare نزدیک سنگاپور را می‌بیند.","场景二：访问 Cloudflare CDN 站点":"سناریوی دوم: دسترسی به وب‌سایت‌های پشت CDN کلادفلر","例如：推特、ChatGPT。根据":"برای نمونه X و ChatGPT. طبق","，Worker 不能直接访问 Cloudflare 自己，所以需要跳板。":"، Worker نمی‌تواند مستقیماً به سرویس‌های خود Cloudflare متصل شود؛ بنابراین به یک واسطه نیاز است.","实际落地IP 由 PROXYIP/代理 决定":"IP خروجی واقعی را PROXYIP یا پراکسی تعیین می‌کند","只负责把你带到 Worker":"فقط اتصال شما را به Worker می‌رساند","发现目标也在 Cloudflare":"تشخیص داده می‌شود مقصد نیز روی Cloudflare است","PROXYIP / 其他代理":"PROXYIP / پراکسی دیگر","外部跳板，帮 Worker 继续访问":"واسطه‌ای خارجی که به Worker برای ادامه دسترسی کمک می‌کند","推特 / ChatGPT":"X / ChatGPT","Cloudflare CDN 站点":"وب‌سایت‌های پشت CDN کلادفلر","反代模式 使用 其他代理 且开启「全局代理」后，非Cloudflare站点也会走 其他代理，落地 IP 会跟着代理变化。":"در حالت پراکسی معکوس، اگر «پراکسی دیگر» را انتخاب و «پراکسی سراسری» را فعال کنید، وب‌سایت‌های غیر Cloudflare نیز از همان پراکسی عبور می‌کنند و IP خروجی مطابق پراکسی تغییر می‌کند.","ECH 小课堂":"آموزش کوتاه ECH","不用懂技术名词，用人话讲清楚它是啥、为啥要开、怎么验":"بدون اصطلاحات پیچیده، توضیح می‌دهد ECH چیست، چرا باید فعال شود و چطور آن را بررسی کنید","约 3 分钟":"حدود ۳ دقیقه","一句话版本":"خلاصه در یک جمله","你连节点时，会把":"هنگام اتصال به نود،","明晃晃地写在信封上":"به‌صورت آشکار روی پاکت نوشته می‌شود","信纸已经封好，没人拆得开；但信封上的收件地址，路过的人都能看见。":"محتوای نامه مهروموم شده و کسی نمی‌تواند آن را بخواند؛ اما آدرس روی پاکت برای رهگذران قابل مشاهده است.","ECH 只做一件事：":"ECH فقط یک کار انجام می‌دهد:","把这个地址也一起遮住。":"همین آدرس را نیز پنهان می‌کند.","没开 ECH":"ECH غیرفعال","地址暴露":"آدرس آشکار است","信的内容已加密，别人看不到":"محتوای پیام رمزنگاری شده و دیگران آن را نمی‌بینند","地址栏是明文，任何人都能读，包括中间那个检查站。":"نام دامنه به‌صورت متن آشکار است و همه، حتی ناظر میانی، می‌توانند آن را بخوانند.","你聊了什么，没人知道":"هیچ‌کس از محتوای ارتباط شما باخبر نمی‌شود","你连的是哪个域名，全网可见":"دامنه‌ای که به آن متصل شده‌اید برای همه قابل مشاهده است","域名一被拉黑，整条节点跟着掉线":"با مسدودشدن دامنه، کل نود از دسترس خارج می‌شود","开了 ECH":"ECH فعال","地址已隐藏":"آدرس پنهان شده است","真实域名被加密，信封上统一印成：":"دامنه واقعی رمزنگاری می‌شود و روی پاکت فقط این نشانی نمایش داده می‌شود:","信的内容依旧加密，地址也一起藏了":"محتوای پیام همچنان رمزنگاری شده و آدرس نیز پنهان است","连的是哪个域名，外人看不见":"افراد خارج از ارتباط نمی‌توانند دامنه مقصد را ببینند","别人能看到的，只有那个公共地址":"تنها نشانی عمومی برای دیگران قابل مشاهده است","节点为什么会突然全红（-1）":"چرا همه نودها ناگهان قرمز می‌شوند (-1)","没开 ECH 的线路":"مسیرهای بدون ECH","握手时报出":"در زمان برقراری دست‌دهی، دامنه اعلام می‌شود","被按域名":"بر اساس نام دامنه","精准阻断":"به‌صورت هدفمند مسدود می‌شوند","测速全 -1":"تمام تست‌های سرعت -1 می‌شوند","过一阵又恢复":"پس از مدتی دوباره برقرار می‌شوند","开了 ECH 的线路":"مسیرهای دارای ECH","握手只报":"در زمان دست‌دهی فقط نشانی عمومی اعلام می‌شود","封锁失去目标":"مسدودسازی هدف مشخصی ندارد","没有域名可封":"دامنه‌ای برای مسدودکردن دیده نمی‌شود","节点稳定可用":"نود پایدار و قابل استفاده است","不再反复掉线":"دیگر مکرراً قطع نمی‌شود","记住这一句就够了":"همین یک نکته را به خاطر بسپارید","外面的人只看得见":"افراد بیرون فقط می‌توانند ببینند","，看不见你自己的域名。":"، اما دامنه واقعی شما را نمی‌بینند.","再问几句":"چند پرسش دیگر","那直接把 cloudflare-ech.com 封掉，不就完了？":"پس چرا cloudflare-ech.com را مستقیماً مسدود نمی‌کنند؟","理论上可以，但代价很大：":"از نظر تئوری ممکن است، اما هزینه و پیامد زیادی دارد:","大量正常网站和正规业务也在用 ECH":"وب‌سایت‌ها و سرویس‌های معتبر زیادی از ECH استفاده می‌کنند","，一刀切会误伤一片，成本和副作用都很高。":"؛ مسدودسازی یک‌باره آن‌ها به سرویس‌های زیادی آسیب می‌زند و عوارض گسترده‌ای دارد.","所以它不是\"绝对安全\"，而是\"当前阶段非常划算\"。":"بنابراین ECH «امنیت مطلق» نیست، اما در شرایط فعلی راهکار مفیدی است.","当成一层好用的伪装，别当成永久保险。":"آن را یک لایه محافظتی کاربردی بدانید، نه تضمینی همیشگی.","这里要填的「EchConfig 解析域名」，和节点域名是一回事吗？":"آیا «دامنه دریافت EchConfig» همان دامنه نود است؟","不是。用一句话区分：":"خیر. تفاوت را می‌توان در یک جمله گفت:","一个是去取钥匙，一个是给信封上锁。":"یکی برای دریافت کلید است و دیگری برای قفل‌کردن پاکت.","客户端得先找一个域名，问它要一份「钥匙」（ECHConfig），才有力气把地址加密。个别地区会把这个取钥匙的请求掐掉，所以可以换":"کلاینت ابتدا از یک دامنه، «کلید» (ECHConfig) را دریافت می‌کند تا بتواند آدرس را رمزنگاری کند. در برخی مناطق ممکن است درخواست دریافت کلید مسدود شود؛ بنابراین می‌توانید دامنه دیگری را انتخاب کنید که","这类别的 Cloudflare 域名去取——":"از همین نوع دامنه‌های Cloudflare برای دریافت آن استفاده کند—","只是换了个取钥匙的地方，锁还是同一把。":"فقط محل دریافت کلید عوض می‌شود؛ خود سازوکار رمزنگاری همان است.","抓包看到的是上锁之后的结果，所以不管你从哪儿取的钥匙，信封上印的都是":"در بررسی ترافیک، نتیجه پس از رمزنگاری دیده می‌شود؛ بنابراین فارغ از محل دریافت کلید، روی پاکت فقط","我浏览器显示支持 ECH，是不是节点也开了？":"اگر مرورگر من از ECH پشتیبانی می‌کند، یعنی نود هم ECH دارد؟","不是，两件完全不同的事。":"خیر؛ این دو موضوع کاملاً متفاوت‌اند.","浏览器开不开 ECH，是浏览器自己的设置，和你的节点没有任何关系。":"فعال یا غیرفعال‌بودن ECH در مرورگر فقط به تنظیمات خود مرورگر مربوط است و ارتباطی با نود شما ندارد.","所以拿「打开测试网页看看安不安全」来判断节点，是测错了对象——它测的是浏览器，节点该露的地址照样在露。":"بنابراین بازکردن یک وب‌سایت آزمایشی برای سنجش امنیت نود، معیار درستی نیست؛ آن وب‌سایت مرورگر را بررسی می‌کند و نه آدرس واقعی نود را.","术语小抄（看不懂名词时翻这里）":"واژه‌نامه کوتاه (برای اصطلاحات فنی)","连服务器时报出的域名，相当于信封上的收件地址。":"دامنه‌ای که هنگام اتصال به سرور اعلام می‌شود، مانند نشانی گیرنده روی پاکت نامه است.","TLS / 握手":"TLS / دست‌دهی","连上之前先\"对个暗号\"的过程，域名就是在这一步报出去的。":"فرایند توافق اولیه پیش از اتصال؛ دامنه در همین مرحله اعلام می‌شود.","握手时客户端说的第一句话，SNI 就藏在这句话里。":"اولین پیامی که کلاینت در زمان دست‌دهی می‌فرستد؛ SNI در همین پیام قرار دارد.","Encrypted Client Hello。把上面那句话整段加密，域名自然也就藏住了。":"Encrypted ClientHello. کل پیام اولیه را رمزنگاری می‌کند و در نتیجه دامنه نیز پنهان می‌شود.","中间那个只看信封、不拆信的检查站。":"ناظری میانی که فقط پاکت را می‌بیند و محتوای نامه را نمی‌خواند.","想看更技术一点的原文":"برای مطالعه توضیحات فنی‌تر","Cloudflare 官方公告（英文/中文都有）：":"اطلاعیه رسمی Cloudflare (به زبان انگلیسی و چینی):","两步就够":"فقط دو مرحله","打开开关、更新订阅，":"فعال‌کردن گزینه و به‌روزرسانی اشتراک،","就这两件事":"همین دو کار کافی است","面板里的开关，只决定":"کلید داخل پنل فقط تعیین می‌کند","「下发给你的订阅里带不带 ECH」":"«آیا تنظیمات ECH در اشتراک شما قرار بگیرد یا نه»","在本页把「ECH 设置」勾上「启用」，然后保存":"در همین صفحه گزینه «فعال‌سازی» را در بخش تنظیمات ECH انتخاب و سپس ذخیره کنید","保存后，订阅配置里会多出 ECH 相关参数。只勾不保存，后面全白搭。":"پس از ذخیره، پارامترهای ECH به تنظیمات اشتراک اضافه می‌شوند. انتخاب گزینه بدون ذخیره‌سازی کافی نیست.","回到客户端，更新一次订阅":"به کلاینت برگردید و اشتراک را به‌روزرسانی کنید","让客户端重新拉一遍配置，新的 ECH 参数才会进到节点里。":"کلاینت باید تنظیمات را دوباره دریافت کند تا پارامترهای جدید ECH وارد نود شوند.","确认客户端版本够新":"از سازگاری نسخه کلاینت مطمئن شوید","版本太老的话，配置里有 ECH 它也读不懂，节点会直接连不上。":"نسخه‌های قدیمی ممکن است پارامترهای ECH را نشناسند و در نتیجه نود متصل نشود.","对一下你的客户端":"سازگاری کلاینت خود را بررسی کنید","Clash / 桌面端":"Clash / نسخه دسکتاپ","Clash.Meta · mihomo 内核":"Clash.Meta · هسته mihomo","全系支持":"پشتیبانی در همه نسخه‌های مربوط","必须配合 DNS 一起用":"باید همراه DNS استفاده شود","跨平台":"چندسکویی","支持 ECH":"سازگار با ECH","需在配置里明确启用":"باید در تنظیمات به‌طور صریح فعال شود","Clash 用户：别把订阅自带的 DNS 覆盖掉":"کاربران Clash: تنظیمات DNS همراه اشتراک را بازنویسی نکنید","当前订阅里已经内置了 ECH 需要的 DNS 设置。如果你在更新订阅时勾了「覆盖 DNS」，ECH 节点大概率会连不上——保持订阅自带的 DNS 就好。":"اشتراک فعلی تنظیمات DNS موردنیاز ECH را در خود دارد. اگر هنگام به‌روزرسانی گزینه «بازنویسی DNS» را فعال کنید، احتمالاً نودهای ECH متصل نمی‌شوند؛ DNS همراه اشتراک را حفظ کنید.","开了还是连不上？按这三条查":"ECH را فعال کرده‌اید اما اتصال برقرار نمی‌شود؟ این سه مورد را بررسی کنید","排查清单":"فهرست عیب‌یابی","了（不是只点开没保存）。":"و تغییرات را ذخیره کرده‌اید (صرفاً روشن‌کردن کافی نیست).","重新更新过订阅":"اشتراک را دوباره به‌روزرسانی کرده‌اید","，且节点详情里能看到 ECH 相关字段。":"و فیلدهای ECH در جزئیات نود دیده می‌شوند.","DNS 没被覆盖":"DNS بازنویسی نشده باشد","，且有可用的 DNS 解析。":"و DNS قابل استفاده در دسترس باشد.","验证只需要看一眼":"برای تأیید فقط یک مورد را بررسی کنید","我做了个小工具，把抓包做成了一个窗口，三步出结果。":"ابزاری ساخته‌ام که این فرایند را در یک پنجره ساده انجام می‌دهد و در سه مرحله نتیجه را نشان می‌دهد.","ECH 已生效，地址藏好了":"ECH فعال است؛ آدرس پنهان شده","你自己的节点域名":"دامنه واقعی نود شما","还没生效，地址在裸奔":"هنوز فعال نشده؛ آدرس آشکار است","免费小工具":"ابزار رایگان","把节点的流量\"拐\"进工具里，工具替你转发，顺便看一眼握手里的域名。填地址、填端口、点一下，就完事。":"ترافیک نود را از ابزار عبور دهید تا آن را به‌جای شما منتقل کند و دامنه داخل پیام دست‌دهی را نشان دهد. آدرس و پورت را وارد کنید و اجرا را بزنید.","打开使用教程":"بازکردن راهنمای استفاده","项目地址":"آدرس پروژه","测完记得改回来。":"پس از آزمایش، تنظیم قبلی را برگردانید.","把节点地址改回原来的值，否则关掉工具后节点就连不上了。":"آدرس نود را به مقدار قبلی برگردانید؛ در غیر این صورت پس از بستن ابزار، نود متصل نخواهد شد.","工具跟着电脑走。":"ابزار به همان رایانه وابسته است.","换一台机器要重新配一次，步骤完全一样。":"برای استفاده در رایانه دیگر باید تنظیمات را دوباره انجام دهید؛ مراحل یکسان است.","两个常见误区":"دو برداشت اشتباه رایج","为什么不能用 Cloudflare 那个测试网页判断？":"چرا نمی‌توان از صفحه آزمایش Cloudflare برای بررسی نود استفاده کرد؟","因为它测的是":"چون آن صفحه بررسی می‌کند که","你的浏览器":"مرورگر شما","有没有开 ECH，跟你连的节点半毛钱关系都没有。页面显示\"安全\"，节点该露的域名照样在露。":"ECH را فعال کرده است یا نه؛ این موضوع هیچ ارتباط مستقیمی با نود شما ندارد. حتی اگر صفحه وضعیت «امن» نشان دهد، ممکن است دامنه نود همچنان آشکار باشد.","就算挂着梯子打开它也没用——梯子只是假装成浏览器，网页最终还是浏览器渲染的，测来测去还是浏览器。":"حتی بازکردن آن در حالی که پراکسی روشن است کمکی نمی‌کند؛ صفحه همچنان مرورگر را آزمایش می‌کند، نه اتصال نود را.","工具抓不到包、列表是空的？":"ابزار بسته‌ای دریافت نمی‌کند و فهرست خالی است؟","按顺序看三处：工具左上角是不是「监听中」；梯子里的地址端口有没有改成":"این سه مورد را به‌ترتیب بررسی کنید: آیا گوش‌دادن ابزار در گوشه بالا فعال است؟ آیا آدرس و پورت پراکسی به","；节点本身是不是能正常连上。":"تغییر داده شده است؟ آیا خود نود به‌درستی متصل می‌شود؟","完整教程在博文：":"راهنمای کامل در مقاله:","如何验证节点是否真的开启了 ECH":"چطور فعال‌بودن واقعی ECH در نود را بررسی کنیم","的值，系统将动态生成 UUID 并自动同步生成新的 订阅TOKEN。":"، سیستم UUID را به‌صورت پویا تولید می‌کند و توکن اشتراک جدید را نیز خودکار هماهنگ می‌سازد.","设定变量":"متغیر را تنظیم کنید","。系统将跳过动态生成，直接以此 UUID 生成对应的 订阅TOKEN。":"؛ سیستم تولید پویا را کنار می‌گذارد و توکن اشتراک را مستقیماً از همین UUID می‌سازد.","一旦手动为变量":"به‌محض آنکه مقدار متغیر را به‌صورت دستی تعیین کنید،","赋值，TOKEN 将进入“固定模式”，不再随 ADMIN/KEY 的变化而自动更新。":"توکن وارد «حالت ثابت» می‌شود و دیگر با تغییر ADMIN/KEY به‌طور خودکار به‌روزرسانی نخواهد شد.","的值，系统将会根据算法动态生成新的 UUID。":"، سیستم طبق الگوریتم یک UUID جدید تولید می‌کند.","设定符合":"متغیری مطابق با","UUIDv4标准":"استاندارد UUIDv4","的变量":"را تنظیم کنید","，可将 UUID 强制锁定为您指定的值。":"تا UUID به مقدار انتخاب‌شده شما قفل شود.","一旦手动指定":"به‌محض آنکه مقدار را به‌صورت دستی تعیین کنید،","变量，其值将不再随 ADMIN/KEY 的改动而发生变化。":"دیگر با تغییر ADMIN/KEY تغییر نخواهد کرد.","一行填一条，可加":"در هر خط یک مورد وارد کنید؛ می‌توانید","标注来源。支持域名、IPv4 / IPv6、TXT 列表地址、订阅生成器和整条节点链接。":"منبع آن را نیز مشخص کنید. دامنه، IPv4/IPv6، نشانی فهرست TXT، لینک سازنده اشتراک و لینک کامل نود پشتیبانی می‌شود.","空行、以及以":"خطوط خالی و خطوطی که با","开头的整行会被忽略，可以当注释用。":"شروع می‌شوند نادیده گرفته شده و می‌توانند به‌عنوان توضیح استفاده شوند.","井号后面是备注":"متن پس از علامت # توضیحات است","从":"از","到行尾都算备注，不参与解析，会当成节点名显示。":"تا انتهای خط توضیح محسوب می‌شود، در پردازش دخالت ندارد و به‌عنوان نام نود نمایش داده می‌شود.","IPv6 要加方括号":"برای IPv6 از براکت استفاده کنید","写成":"به شکل زیر بنویسید","，不加方括号会解析失败。":"؛ بدون براکت ممکن است تجزیه آدرس ناموفق باشد.","端口不写默认 443":"در صورت حذف پورت، مقدار پیش‌فرض ۴۴۳ است","域名和 IP 都可以省略端口，只有非 443 时才需要写。":"برای دامنه و IP می‌توانید پورت را ننویسید؛ فقط پورت‌های غیر از ۴۴۳ باید مشخص شوند.","一行拆开看":"ساختار یک خط","优选IPv4":"IPv4 بهینه","地址（必填）":"آدرس (اجباری)","端口（可省）":"پورت (اختیاری)","备注（可省）":"توضیحات (اختیاری)","域名 / IP":"دامنه / IP","也可以用":"همچنین می‌توانید از","省略即 443，范围 1–65535":"در صورت حذف، ۴۴۳ در نظر گرفته می‌شود؛ بازه مجاز ۱ تا ۶۵۵۳۵ است","纯文字，随便写，不会报错":"متن آزاد؛ می‌توانید هر توضیحی بنویسید","最常用，直接给域名或 IP":"رایج‌ترین حالت؛ دامنه یا IP را مستقیماً وارد کنید","优选接口":"API بهینه‌سازی","从外部列表动态取，可随时更新":"دریافت پویا از فهرست خارجی با امکان به‌روزرسانی","订阅器":"سازنده اشتراک","汇聚订阅":"اشتراک تجمیعی","把整份订阅或单条节点并进来":"افزودن اشتراک کامل یا یک نود مستقل","机场订阅":"اشتراک سرویس‌دهنده","自建节点":"نود شخصی","💡 不知道从哪写起？先只留一条":"💡 نمی‌دانید از کجا شروع کنید؟ فعلاً فقط یک مورد وارد کنید","，能用之后再逐条加。":"؛ پس از اطمینان از عملکرد، موارد دیگر را اضافه کنید.","0 个域名":"۰ دامنه","添加节点域名":"افزودن دامنه نود","添加面板域名":"افزودن دامنه پنل","权重":"وزن","占比":"سهم","操作":"عملیات","还没有自定义域名":"هنوز دامنه سفارشی ثبت نشده است","在上方输入框填入域名后点击「添加节点域名」；也可点「添加面板域名」一键加入当前面板域名，至少保留一条。":"دامنه را در کادر بالا وارد و «افزودن دامنه نود» را انتخاب کنید؛ یا با «افزودن دامنه پنل» دامنه فعلی پنل را اضافه کنید. حداقل یک دامنه باید باقی بماند.","💡 路径模板中必须存在路径占位符":"💡 قالب مسیر باید دارای جای‌نگهدار مسیر باشد","才能适配路径反代":"تا پراکسی معکوس مبتنی بر مسیر درست کار کند","当前你选择了":"شما در حال حاضر انتخاب کرده‌اید:","传输协议，使用前请确认以下两点：":"پروتکل انتقال را؛ پیش از استفاده این دو مورد را بررسی کنید:","Cloudflare 面板":"پنل Cloudflare","为当前域名开启":"را برای دامنه فعلی فعال کنید","，否则节点可能无法连接。":"؛ در غیر این صورت ممکن است نود متصل نشود.","🔒 你正在准备关闭":"🔒 شما در حال آماده‌شدن برای غیرفعال‌کردن","的 TLS 传输层加密。为了避免节点失联，请先确认部署环境满足要求。":"رمزنگاری لایه انتقال TLS هستید. برای جلوگیری از قطع اتصال نود، ابتدا مطمئن شوید محیط استقرار شرایط لازم را دارد.","☁️ 关闭 TLS 前，请确认以下三点：":"☁️ پیش از خاموش‌کردن TLS، این سه مورد را بررسی کنید:","在 Cloudflare 中关闭 “":"در Cloudflare گزینه «","始终使用 HTTPS":"همیشه از HTTPS استفاده کن","直接使用":"مستقیماً از","项目分配的域名。":"دامنه اختصاص‌داده‌شده به پروژه استفاده کنید.","使用的优选IP/域名的 端口 必须是":"پورت IP یا دامنه بهینه باید از نوع","类型端口，例如：":"باشد؛ برای نمونه:","📘 传输与加密说明":"📘 توضیحات انتقال و رمزنگاری","📡 关闭 TLS 后，数据将以 HTTP 明文形态传输，不再具备 TLS加密 对链路的封装与伪装能力。":"📡 پس از خاموش‌کردن TLS، داده‌ها به‌صورت متن آشکار HTTP منتقل می‌شوند و پوشش و استتار لایه TLS را نخواهند داشت.","🔐 但节点仍由 Shadowsocks AEAD（aes-128-gcm / aes-256-gcm）加密，流量数据本身依旧是加密传输。":"🔐 با این حال، خود نود همچنان با رمزنگاری Shadowsocks AEAD (aes-128-gcm / aes-256-gcm) محافظت می‌شود و محتوای ترافیک رمزنگاری‌شده باقی می‌ماند.","✅ 总结：最终流量会以":"✅ جمع‌بندی: در نهایت ترافیک به شکل","明文的方式":"متن آشکار","加密数据":"داده رمزنگاری‌شده","传输":"منتقل می‌شود","您当前访问管理面板使用的域名是：":"دامنه‌ای که اکنون با آن به پنل مدیریت دسترسی دارید:","⚠️ 注意：":"⚠️ توجه:","该域名":"این دامنه","未配置为节点伪装域名":"به‌عنوان دامنه استتار نود تنظیم نشده است","。这意味着生成的订阅配置将":"؛ بنابراین تنظیمات اشتراک تولیدشده","不会使用当前域名":"از دامنه فعلی استفاده نخواهند کرد","作为":"به‌عنوان","当前配置的节点伪装域名：":"دامنه استتار نود در تنظیمات فعلی:","如何修改？":"چطور تغییر بدهم؟","仅 XHTTP 传输协议生效。除「保活心跳间隔」外，其余参数都支持整数或范围写法（如 16-32，客户端每次从中随机取值）。":"این تنظیمات فقط برای پروتکل انتقال XHTTP اعمال می‌شوند. به‌جز «فاصله ضربان نگه‌دارنده اتصال»، سایر پارامترها عدد صحیح یا بازه‌ای (مانند 16-32) می‌پذیرند و کلاینت در هر بار یک مقدار تصادفی انتخاب می‌کند.","6 项全部为 0":"اگر هر ۶ مورد صفر باشند","任意一项":"حداقل یک گزینه","，其余项的 0 就表示「不限制」。":"، مقدار صفر در گزینه‌های دیگر به معنی «بدون محدودیت» خواهد بود.","范围写法形如":"برای تعیین بازه از قالبی مانند","，表示客户端每次从区间内随机取一个整数。":"استفاده کنید؛ کلاینت در هر بار یک عدد صحیح تصادفی از این بازه انتخاب می‌کند.","官方文档：":"مستندات رسمی:","XHTTP: Beyond REALITY（XMUX 参数说明）":"XHTTP: Beyond REALITY (راهنمای پارامترهای XMUX)","最大连接数":"حداکثر تعداد اتصال","客户端最多同时维持的 HTTP 连接条数；0 表示不限制，也可填范围（如 2-4）。与「最大并发数」互斥，两者不能同时设置。":"حداکثر تعداد اتصال‌های HTTP که کلاینت هم‌زمان نگه می‌دارد؛ صفر یعنی بدون محدودیت. می‌توانید بازه‌ای مانند 2-4 وارد کنید. این گزینه با «حداکثر هم‌زمانی» ناسازگار است و نباید هر دو را هم‌زمان تنظیم کنید.","最大并发数":"حداکثر هم‌زمانی","单条 HTTP 连接上可同时承载的代理请求数，达到上限后会新建连接；0 表示不限制，可填范围（如 16-32）。与「最大连接数」互斥。":"تعداد درخواست‌های پراکسی که یک اتصال HTTP می‌تواند هم‌زمان منتقل کند؛ پس از رسیدن به حد، اتصال جدید ایجاد می‌شود. صفر یعنی بدون محدودیت؛ بازه‌ای مانند 16-32 نیز قابل قبول است. با «حداکثر تعداد اتصال» قابل استفاده هم‌زمان نیست.","连接最大复用次数":"حداکثر دفعات استفاده مجدد از اتصال","一条连接最多被复用多少次，达到后不再分配新请求，等最后一条请求结束后断开；0 表示不限制，可填范围。":"تعداد دفعاتی که یک اتصال می‌تواند دوباره استفاده شود. پس از رسیدن به حد، درخواست جدید به آن اختصاص داده نمی‌شود و پس از پایان آخرین درخواست بسته خواهد شد. صفر یعنی بدون محدودیت؛ بازه نیز قابل قبول است.","连接最大请求数":"حداکثر تعداد درخواست در هر اتصال","一条连接最多承载多少个 HTTP 请求，超过后不再复用该连接；0 表示不限制，可填范围（如 600-900）。":"حداکثر تعداد درخواست‌های HTTP قابل ارسال روی یک اتصال؛ پس از عبور از حد، اتصال دوباره استفاده نمی‌شود. صفر یعنی بدون محدودیت؛ می‌توانید بازه‌ای مانند 600-900 وارد کنید.","连接最长可复用秒数":"حداکثر مدت استفاده مجدد از اتصال (ثانیه)","一条连接自建立起最长可被复用的秒数，超时后不再复用；0 表示不限制，可填范围（如 1800-3000）。":"حداکثر مدت زمانی که یک اتصال از لحظه ایجاد قابل استفاده مجدد است؛ پس از پایان زمان، دیگر استفاده نمی‌شود. صفر یعنی بدون محدودیت؛ بازه‌ای مانند 1800-3000 نیز قابل قبول است.","保活心跳间隔（秒）":"فاصله ضربان نگه‌دارنده اتصال (ثانیه)","H2/H3 连接的保活心跳间隔（秒），只支持整数；0 表示使用内核默认，负数表示关闭保活。":"فاصله پیام‌های نگه‌دارنده اتصال H2/H3 برحسب ثانیه؛ فقط عدد صحیح پذیرفته می‌شود. صفر یعنی مقدار پیش‌فرض هسته و عدد منفی یعنی غیرفعال‌کردن این قابلیت.","配置匹配 · 问题排查":"تطبیق تنظیمات · عیب‌یابی","Pages 部署入口":"ورودی استقرار Pages","直达官方部署页":"رفتن مستقیم به صفحه رسمی استقرار","回答几个问题，帮你从当前可用的模板里挑一个。":"به چند پرسش پاسخ دهید تا از میان قالب‌های موجود، گزینه مناسب انتخاب شود.","当前节点项目的部署方式":"روش استقرار پروژه نود فعلی","必选":"الزامی","边缘函数，支持 gRPC":"تابع لبه‌ای با پشتیبانی از gRPC","静态站点 + Functions":"وب‌سایت ایستا + Functions","是否绑定了自定义域？":"آیا دامنه سفارشی متصل کرده‌اید؟","决定 ECH 方案":"تعیین‌کننده روش ECH","自定义域会决定是否需要开启 ECH":"دامنه سفارشی تعیین می‌کند که آیا به ECH نیاز دارید یا نه","自定义域是否开启了 gRPC？":"آیا gRPC برای دامنه سفارشی فعال است؟","XHTTP前置条件":"پیش‌نیازهای XHTTP","Cloudflare 对应域名 → 网络 (Network) → gRPC。":"در Cloudflare: دامنه مربوطه → Network → gRPC.","答案只用于筛选模板，不会改动当前配置；点模板后才进入一次确认。":"پاسخ‌ها فقط برای فیلترکردن قالب‌ها استفاده می‌شوند و تنظیمات فعلی را تغییر نمی‌دهند؛ پس از انتخاب قالب، مرحله تأیید نمایش داده می‌شود.","适配的节点配置模板":"قالب‌های پیکربندی سازگار با نود","按综合评分降序 · 主观分 0–5":"مرتب‌شده بر اساس امتیاز کلی نزولی · امتیاز ارزیابی ۰ تا ۵","当前节点配置会被替换为下面这个模板。":"پیکربندی فعلی نود با قالب زیر جایگزین می‌شود.","切换后需更新订阅才会生效；当前表单会在提交成功后自动同步。":"پس از تغییر، برای اعمال آن باید اشتراک را به‌روزرسانی کنید؛ فرم فعلی پس از ثبت موفق به‌طور خودکار همگام می‌شود.","点标签快速定位；答案直接读，需要时再展开详细解析。":"برای رفتن سریع به بخش موردنظر روی برچسب‌ها بزنید؛ پاسخ‌ها مستقیماً نمایش داده می‌شوند و توضیحات تکمیلی در صورت نیاز باز می‌شوند。","登录失败，请重试 (":"ورود ناموفق بود؛ دوباره تلاش کنید (","登录错误:":"خطای ورود:","网络错误，请检查连接":"خطای شبکه؛ اتصال را بررسی کنید","配置错误":"خطای پیکربندی","请设置环境变量，变量名称为":"متغیر محیطی با نام","，值为你的管理员密码。":"را با گذرواژه مدیر تنظیم کنید.","请绑定 KV 命名空间，变量名称为":"فضای نام KV را با نام متغیر","，用于存储订阅与配置数据。":"برای ذخیره اشتراک‌ها و تنظیمات متصل کنید.","此项目暂不适配当前网络环境":"این پروژه هنوز با محیط شبکه فعلی سازگار نیست","继续使用当前项目":"ادامه استفاده از پروژه فعلی","⭐ 使用 BPB-Worker-Panel":"⭐ استفاده از BPB-Worker-Panel","加载失败":"بارگذاری ناموفق بود","正在验证可用性，请稍候...":"در حال بررسی دسترس‌پذیری؛ لطفاً صبر کنید…","失败":"ناموفق","测速":"تست سرعت","暂无更新日志内容。":"یادداشت انتشار موجود نیست.","地区":"منطقه","后端版本过旧":"نسخه هسته قدیمی است","请升级 edgetunnel 代码":"کد EdgeTunnel را به‌روزرسانی کنید","代理无效":"پراکسی نامعتبر است","验证超时":"مهلت بررسی تمام شد","验证失败":"بررسی ناموفق بود","重试":"تلاش دوباره","请求超过 10 秒无响应，请检查代理连接":"پس از ۱۰ ثانیه پاسخی دریافت نشد؛ اتصال پراکسی را بررسی کنید.","⏳ 正在拉取节点列表…":"⏳ در حال دریافت فهرست نودها…","暂无可用地区":"منطقه قابل‌استفاده‌ای موجود نیست","清除筛选":"پاک‌کردن فیلترها","时间 (UTC+8)":"زمان (UTC+8)","订阅转换配置":"تنظیمات تبدیل اشتراک","运营商":"اپراتور","运营商:":"اپراتور:","国家:":"کشور:","落地IP:":"IP خروجی:","综合":"کلی","条":"مورد"}};
+<div id="ogFx" aria-hidden="true"><div class="og-bg"></div><div class="og-floor"></div><div class="og-scan"></div><div class="og-vig"></div></div>
+<div class="page-wrapper">
+<div class="card-container">
+<div class="header">
+<div class="og-core" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="ogG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#ff4fd8"/><stop offset="1" stop-color="#45e9f7"/></linearGradient><radialGradient id="ogC" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#8b5cf6" stop-opacity=".55"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="60" r="56" fill="url(#ogC)"/><g class="r1"><circle cx="60" cy="60" r="54" fill="none" stroke="#8b5cf6" stroke-width="1.6" stroke-dasharray="6 9"/></g><g class="r2"><circle cx="60" cy="60" r="44" fill="none" stroke="#45e9f7" stroke-width="1.4" stroke-dasharray="30 12 4 12"/></g><g class="r3"><circle cx="60" cy="60" r="34" fill="none" stroke="#ff4fd8" stroke-width="1.2" stroke-dasharray="2 8"/></g><path class="bolt" d="M66 22 40 66h18l-6 32 30-48H64z" fill="url(#ogG)" stroke="#fff" stroke-opacity=".5" stroke-width="1"/></svg></div>
+<div class="header-title">
+<div class="og-eyebrow"><span class="og-live"><i></i>ERROR</span><span class="og-tag">Configuration</span></div>
+<h1 class="page-title" id="pageTitle" data-og="Administrator password is not set">Administrator password is not set</h1>
+<p class="omid-brand-meta">Omid Edge Panel <span aria-hidden="true">•</span> Free For All</p>
+<div class="og-boot" id="ogBoot" data-text="> action: set ADMIN variable"></div>
+</div>
+</div>
+<div class="og-ticker" aria-hidden="true"><div class="og-track"><span><b>Omid Edge Panel</b></span><span>Free for all</span><span><em>◆</em></span><span>Setup required</span><span><em>◆</em></span><span>Edge-grade routing</span><span><em>◆</em></span><span>Smart subscriptions</span><span><em>◆</em></span><span>Zero downtime</span><span><em>◆</em></span><span><b>Omid Edge Panel</b></span><span>Free for all</span><span><em>◆</em></span><span>Setup required</span><span><em>◆</em></span><span>Edge-grade routing</span><span><em>◆</em></span><span>Smart subscriptions</span><span><em>◆</em></span><span>Zero downtime</span><span><em>◆</em></span></div></div>
+<div class="module">
+<div class="module-title"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"></path></svg>Action required</div>
+<span class="error-sub">Set the environment variable <strong>ADMIN</strong> to</span>
+</div>
+<footer class="omid-brand-footer">Omid Edge Panel <span aria-hidden="true">•</span> Free For All <span aria-hidden="true">•</span> Developed by <a href="https://github.com/omidiran-gaming/Omid-Edge-Panel" target="_blank" rel="noopener noreferrer">OMIDIRAN</a> <span aria-hidden="true">•</span> <a href="https://t.me/omid_gamingORG" target="_blank" rel="noopener noreferrer">Telegram</a> <span aria-hidden="true">•</span> <a href="https://www.youtube.com/@omid_Gaming" target="_blank" rel="noopener noreferrer">YouTube</a></footer>
+</div>
+</div>
+<script>
 (function(){
-'use strict';
-const DICTS = window.ET_EDGE_LOCALES || {en:{},fa:{}};
-const KEY='edgetunnel-ui-locale';
-const originalText=new WeakMap(), originalAttrs=new WeakMap();
-const ATTRS=['placeholder','title','aria-label'];
-const norm=s=>String(s??'').replace(/\s+/g,' ').trim();
-function translateText(node,locale){
-  if(!node || node.nodeType!==Node.TEXT_NODE) return;
-  const p=node.parentElement; if(!p || /^(SCRIPT|STYLE|NOSCRIPT|CODE|PRE|TEXTAREA|OPTION)$/i.test(p.tagName)) return;
-  let original=originalText.get(node); if(original===undefined){original=node.nodeValue; originalText.set(node,original);}
-  const key=norm(original); if(!key) return;
-  const dict=DICTS[locale]||{}; const value=dict[key];
-  if(typeof value==='string'){
-    const leading=(original.match(/^\s*/)||[''])[0], trailing=(original.match(/\s*$/)||[''])[0];
-    const next=leading+value+trailing; if(node.nodeValue!==next) node.nodeValue=next;
-  } else {
-    // Untranslated strings fall back to their exact original source text.
-    if(node.nodeValue!==original) node.nodeValue=original;
-    if(locale==='en' && /[\u4e00-\u9fff]/.test(key)) p.closest('[data-et-untranslated]') || p.setAttribute('data-et-untranslated','true');
-  }
-}
-function translateElement(el,locale){
-  if(!el || el.nodeType!==Node.ELEMENT_NODE) return;
-  const dict=DICTS[locale]||{};
-  for(const attr of ATTRS){
-    if(!el.hasAttribute(attr)) continue;
-    let store=originalAttrs.get(el); if(!store){store={};originalAttrs.set(el,store);}
-    if(store[attr]===undefined) store[attr]=el.getAttribute(attr);
-    const key=norm(store[attr]); const next=typeof dict[key]==='string'?dict[key]:store[attr];
-    if(el.getAttribute(attr)!==next) el.setAttribute(attr,next);
-  }
-  if(el.matches('input[type="button"],input[type="submit"]')){
-    let store=originalAttrs.get(el); if(!store){store={};originalAttrs.set(el,store);}
-    if(store.value===undefined) store.value=el.value;
-    const key=norm(store.value); const next=typeof dict[key]==='string'?dict[key]:store.value;
-    if(el.value!==next) el.value=next;
-  }
-}
-function walk(root,locale){
-  if(!root) return;
-  if(root.nodeType===Node.TEXT_NODE){translateText(root,locale);return;}
-  if(root.nodeType===Node.ELEMENT_NODE) translateElement(root,locale);
-  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  let n; while((n=walker.nextNode())) translateText(n,locale);
-  if(root.querySelectorAll) root.querySelectorAll('*').forEach(el=>translateElement(el,locale));
-}
-function getLocale(){
-  try{const v=localStorage.getItem(KEY); if(v==='fa'||v==='en') return v;}catch(e){}
-  return 'en';
-}
-function setLocale(locale){
-  locale=locale==='fa'?'fa':'en';
-  try{localStorage.setItem(KEY,locale);}catch(e){}
-  document.documentElement.lang=locale; document.documentElement.dir=locale==='fa'?'rtl':'ltr';
-  document.documentElement.classList.toggle('et-rtl',locale==='fa');
-  walk(document.body,locale);
-  const box=document.getElementById('et-language-switcher');
-  if(box) box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.locale===locale)));
-  document.dispatchEvent(new CustomEvent('edgetunnel:localechange',{detail:{locale}}));
-}
-function addSwitcher(){
-  if(document.getElementById('et-language-switcher')) return;
-  const box=document.createElement('div'); box.id='et-language-switcher'; box.setAttribute('role','group'); box.setAttribute('aria-label','Language');
-  box.innerHTML='<button type="button" data-locale="en" aria-pressed="true">EN</button><button type="button" data-locale="fa" aria-pressed="false">فا</button>';
-  box.addEventListener('click',e=>{const b=e.target.closest('button[data-locale]');if(b)setLocale(b.dataset.locale);});
-  const target=document.querySelector('.header-buttons')||document.querySelector('.header')||document.body;
-  if(target===document.body){box.style.position='fixed';box.style.top='14px';box.style.right='14px';box.style.zIndex='2147483000';}
-  target.prepend(box);
-}
-function start(){
-  const locale=getLocale();
-  addSwitcher();
-  setLocale(locale);
-  const observer=new MutationObserver(records=>{
-    const l=document.documentElement.lang||'en';
-    for(const r of records){
-      if(r.type==='characterData') translateText(r.target,l);
-      else r.addedNodes.forEach(n=>walk(n,l));
-      if(r.type==='attributes') translateElement(r.target,l);
+  try{
+    var core=document.querySelector('.og-core'),boot=document.getElementById('ogBoot');
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(core&&!reduce&&window.matchMedia('(pointer:fine)').matches){
+      var raf=0;
+      document.addEventListener('mousemove',function(e){
+        if(raf)return;
+        raf=requestAnimationFrame(function(){
+          raf=0;
+          var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+          core.style.transform='perspective(500px) rotateY('+(x*28).toFixed(1)+'deg) rotateX('+(-y*28).toFixed(1)+'deg)';
+        });
+      },{passive:true});
     }
-  });
-  observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
-}
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true}); else start();
-window.EdgeTunnelLocale={set:setLocale,get:getLocale};
+    if(boot){
+      var lines=['> booting edge core ...','> config check: failed',boot.getAttribute('data-text')];
+      if(reduce){boot.textContent=lines[2];}
+      else{
+        var li=0,ci=0;
+        (function step(){
+          var s=lines[li];
+          if(ci<=s.length){boot.textContent=s.slice(0,ci++);setTimeout(step,28+Math.random()*30);}
+          else if(li<lines.length-1){li++;ci=0;setTimeout(step,650);}
+        })();
+      }
+    }
+  }catch(err){}
 })();
 </script>
 </body>
-
 </html>
